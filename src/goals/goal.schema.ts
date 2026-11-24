@@ -33,3 +33,7 @@ export const goalJoiSchema = Joi.object({
   dueDate: Joi.string().allow(''),
   smart: smartServeyJoiSchema,
 });
+
+export const goalCreateJoiSchema = goalJoiSchema.fork(['smart'], (schema) =>
+  schema.required(),
+);

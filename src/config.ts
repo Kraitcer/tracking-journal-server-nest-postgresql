@@ -12,6 +12,8 @@ export const appConfig = {
     process.env.trackingApp_jwtPrivateKey ??
     process.env.TRACKINGAPP_JWTPRIVATEKEY,
   googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? '',
+  aiServiceUrl: process.env.AI_SERVICE_URL?.trim() ?? '',
+  aiRequestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS ?? 100000),
   corsOrigins: (
     process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173'
   )

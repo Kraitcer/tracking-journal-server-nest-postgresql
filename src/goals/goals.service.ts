@@ -1,8 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { type Body, httpError, joiValidate } from '../common/http.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { goalJoiSchema } from './goal.schema.js';
-import { createDefaultSmartServey } from './smart-servey.js';
+import type { Goal } from '../generated/prisma/client.js';
+import { goalCreateJoiSchema, goalJoiSchema } from './goal.schema.js';
+import { SmartSuggestionsService } from './smart-suggestions.service.js';
 
 const NOT_FOUND = 'Fucking fuck...';
 
@@ -36,7 +37,10 @@ function mapGoalFields(body: Body): Body {
 
 @Injectable()
 export class GoalsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly smartSuggestions: SmartSuggestionsService,
+  ) {}
 
   async allGoalsInfo(userId: string) {
     const projects = await this.prisma.project.findMany({
@@ -123,14 +127,33 @@ export class GoalsService {
     }));
   }
 
-  create(body: Body) {
-    joiValidate(goalJoiSchema, body);
-    return this.prisma.goal.create({
-      data: mapGoalFields({
-        ...body,
-        smart: body.smart ?? createDefaultSmartServey(),
-      }),
+  async create(body: Body) {
+    joiValidate(goalCreateJoiSchema, body);
+    const goal = await this.prisma.goal.create({
+      data: mapGoalFields(body),
     });
+    const suggestions = await this.smartSuggestions.generate(
+      goal.currentProjectID,
+      goal.id,
+      goal.goalName,
+    );
+    if (!suggestions) {
+      return { ...goal, creationStatus: { server: 'success', ai: 'failed' } };
+    }
+    const [updatedGoal] = await this.prisma.$queryRaw<Goal[]>`
+      UPDATE "goals"
+      SET "smart" = jsonb_set(
+        jsonb_set("smart", '{specific}', "smart"->'specific' || ${JSON.stringify(suggestions.specific)}::jsonb),
+        '{resonable}', "smart"->'resonable' || ${JSON.stringify(suggestions.resonable)}::jsonb
+      )
+      WHERE "id" = ${goal.id}
+      RETURNING *
+    `;
+    if (!updatedGoal) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
+    return {
+      ...updatedGoal,
+      creationStatus: { server: 'success', ai: 'success' },
+    };
   }
 
   async reorder(body: Body) {

@@ -73,6 +73,47 @@ replaces it when a complete `smart` object is supplied. Omitting `smart` during
 an update leaves the stored survey unchanged. Booleans, null surveys, invalid
 statuses, and incomplete survey objects are rejected with HTTP 400.
 
+On creation, the API saves the supplied/default survey, then requests suggestions
+from `${AI_SERVICE_URL}/v1/answers` using `gemini-3-8-flash`, with web search and
+images disabled. Set `AI_SERVICE_URL` to the private AI service origin (Compose
+already supplies `http://ai:8000`) and `AI_REQUEST_TIMEOUT_MS` to a positive
+timeout in milliseconds (default: 100000). Manual local development can use
+`http://localhost:8000`; Amvera needs a reachable AI service URL.
+
+The Nest adapter reads the project's name, its Description record by
+`entity=project`/`entity_id`, and existing project goals. It exports BlockNote
+text, including nested blocks and table cells, without editor metadata. The AI
+service remains unchanged: its paragraph block contains JSON with `specific`
+and `resonable`. Exactly three nonempty suggestions per criterion and a valid
+`resonable.status` are required. Only these two criteria are merged into SMART;
+other criteria and fields omitted by the model remain unchanged. If the SMART
+answer fails parsing or validation, Nest retries once with the expected
+structure and validation error. HTTP and transport errors are not retried.
+Each attempt has its own `AI_REQUEST_TIMEOUT_MS` timeout.
+
+The POST response keeps the goal fields and adds
+`creationStatus: { server: "success", ai: "success" | "failed" }`.
+Success is returned only after generated SMART is persisted. AI timeouts,
+HTTP errors, invalid responses or missing AI configuration are logged and
+return `ai: "failed"` while retaining the saved original goal.
+Database failures remain errors. The client refetches only the current
+project's goals after AI success, preserving the open SMART view, and displays
+the suggestions under Specific and Relevant. AI failure shows a Chakra warning
+without refetching or replacing the optimistic goal.
+The warning names the saved goal, explains that SMART suggestions were not
+received and that SMART can be completed manually. It wraps within the viewport,
+has an accessible close button, and remains available for 12 seconds.
+
+Focused checks: `npm test -- src/goals/goals.service.spec.ts src/goals/smart-suggestions.service.spec.ts`.
+With the client dev server running, its browser checks can be executed in the
+browser console (HTTP responses are mocked; no database goals are created):
+
+```js
+await (await import('/src/components/SmartSurvey.browser.test.tsx')).runSmartSurveyTests();
+await (await import('/src/components/SmartSurvey.browser.test.tsx')).runToastLayoutTests();
+await (await import('/src/hooks/useGoals.browser.test.tsx')).runGoalCreationTests();
+```
+
 ## Checks
 
 - `npm run build`
