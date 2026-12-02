@@ -87,6 +87,16 @@ export type Description = Prisma.DescriptionModel
  */
 export type Goal = Prisma.GoalModel
 /**
+ * Model SmartOutbox
+ * 
+ */
+export type SmartOutbox = Prisma.SmartOutboxModel
+/**
+ * Model SmartServey
+ * 
+ */
+export type SmartServey = Prisma.SmartServeyModel
+/**
  * Model Task
  * 
  */

@@ -20,6 +20,7 @@ import { UploadsModule } from './uploads/uploads.module.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthGuard } from './users/auth.guard.js';
 import { WeekInReviewPagesModule } from './week-in-review-pages/week-in-review-pages.module.js';
+import { SmartServeyModule } from './smart-servey/smart-servey.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { WeekInReviewPagesModule } from './week-in-review-pages/week-in-review-p
     DescriptionsModule,
     UploadsModule,
     GoalsModule,
+    SmartServeyModule,
     TasksModule,
     SubTasksModule,
     WeekInReviewPagesModule,

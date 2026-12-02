@@ -14,6 +14,7 @@ export const appConfig = {
   googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? '',
   aiServiceUrl: process.env.AI_SERVICE_URL?.trim() ?? '',
   aiRequestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS ?? 100000),
+  rabbitmqUrl: process.env.RABBITMQ_URL?.trim() ?? '',
   corsOrigins: (
     process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173'
   )

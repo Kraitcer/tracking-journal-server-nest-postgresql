@@ -1,0 +1,15 @@
+import 'dotenv/config';
+import { Module } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { DatabaseModule } from './database/database.module.js';
+import { SmartServeyModule } from './smart-servey/smart-servey.module.js';
+import { SmartQueueWorker } from './smart-servey/smart-queue.worker.js';
+
+@Module({
+  imports: [DatabaseModule, SmartServeyModule],
+  providers: [SmartQueueWorker],
+})
+class SmartWorkerModule {}
+
+const app = await NestFactory.createApplicationContext(SmartWorkerModule);
+app.enableShutdownHooks();

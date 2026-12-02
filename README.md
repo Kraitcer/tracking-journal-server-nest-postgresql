@@ -4,13 +4,13 @@ NestJS API backed by PostgreSQL through Prisma. Request validation and API route
 
 ## Docker Compose
 
-From the workspace root, copy `.env.example` to `.env`, set the database credentials and JWT secret, then start the stack:
+From the workspace root, copy `.env.example` to `.env`, set the database credentials, JWT secret, `RABBITMQ_USER`, and a strong `RABBITMQ_PASSWORD`, then start the stack. For the Compose URL, use an alphanumeric RabbitMQ username and password (otherwise URL-encode special characters in the URL). For an existing `.env`, add the two RabbitMQ variables without replacing your existing values:
 
 ```sh
 docker compose up --build
 ```
 
-The client is available at `http://localhost:5173`, the API at `http://localhost:5001/api`, and PostgreSQL data is kept in the `postgres_data` volume. The API synchronizes its persistent `api_node_modules` volume with `package-lock.json` using `npm ci`, generates the Prisma client, and applies migrations when it starts. This prevents stale dependencies in the volume from masking packages installed in a rebuilt image.
+The client is available at `http://localhost:5173`, the API at `http://localhost:5001/api`, and RabbitMQ Management at `http://localhost:15672` using the RabbitMQ credentials from `.env`. AMQP and the management interface bind to localhost. PostgreSQL and RabbitMQ use persistent volumes. The API synchronizes its persistent `api_node_modules` volume with `package-lock.json` using `npm ci`, generates the Prisma client, and applies migrations when it starts. The `smart-worker` has separate dependency and build volumes and starts after the API and RabbitMQ are healthy. Its build output lives inside the build volume, so Nest can clean the output directory on restart without removing a volume mount.
 
 ## Amvera
 
@@ -39,7 +39,7 @@ For Google login, set `GOOGLE_CLIENT_ID` on the running server container. Local 
 1. Install dependencies with `npm install`.
 2. Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_SCHEMA`. Docker Compose combines these values into `DATABASE_URL` for both Prisma and the API.
 3. Create/update the database schema with `npm run db:migrate`.
-4. Start the API with `npm run start:dev`.
+4. Start the API with `npm run start:dev`. To use RabbitMQ, set the same `RABBITMQ_URL` for the API and worker, build with `npm run build`, and start the worker in a separate terminal with `npm run start:worker`. Without `RABBITMQ_URL`, the API uses the original in-process SMART generation.
 
 The API listens on port `5000` by default and uses the `/api` prefix. Set `PORT`, `DATABASE_POOL_MAX`, `trackingApp_jwtPrivateKey`, `GOOGLE_CLIENT_ID`, `UPLOADS_DIR`, or a comma-separated `CORS_ORIGINS` list for the deployed frontend origins. Each API instance defaults to at most 10 PostgreSQL connections; size this against the database connection budget before scaling replicas. Local development allows `http://localhost:5173` and `http://127.0.0.1:5173` by default.
 
@@ -56,56 +56,86 @@ The schema is in `prisma/schema.prisma`; the datasource URL for Prisma CLI is in
 
 ## Goal SMART survey
 
-Goals store `smart` as a `SmartServey` JSONB object, not a boolean. It contains
-`specific`, `mesurable`, `actionable`, `resonable`, and `timeBound` (the spelling is
-part of the API contract). Each criterion has `status` (`newGoal` or
-`corresponds`), `definition`, a nullable conclusion, and nullable string-array
-suggestions. The specific criterion uses `currentNameConclusion` and
-`proposedNames`; the others use `currentGoalConclusion` with `proposedMeasures`,
-`proposedActions`, `proposedReasons`, or `proposedTimeFrames`, respectively.
+SMART assessments are stored separately in `smartServeys`, with one or more
+records per goal. `GET /api/smart-servey/:goalId` returns the latest survey;
+`GET /api/smart-servey/:goalId/history` returns its history in chronological
+order. Both require the goal's project to belong to the authenticated user.
+The response contains `goal_id`, `createdAt`, and `specific`, `measurable`,
+`actionable`, `reasonable`, `timeBound`. Each criterion contains status
+(`excellent`, `good`, `needs_improvement`, `poor`, or `not_enough_data`),
+nullable score (0–10), confidence (0–1), definition, nullable conclusion,
+evidence, missing information and its nullable suggestions array. Specific also
+contains `currentNameConclusion`. Status and score are independent.
 
-New goals default to `newGoal` in every criterion, the template definitions from
-`src/goals/smart-servey.ts`, and `null` for all conclusions and suggestions.
-The migration also initializes existing goals with this template. Apply it with
-`npm run db:deploy` and regenerate the Prisma client with `npm run db:generate`.
-`POST /api/goals` accepts an optional complete survey, and `PUT /api/goals/:id`
-replaces it when a complete `smart` object is supplied. Omitting `smart` during
-an update leaves the stored survey unchanged. Booleans, null surveys, invalid
-statuses, and incomplete survey objects are rejected with HTTP 400.
+The migration creates an initial survey for every existing goal, copies
+compatible conclusions and suggestions from `goals.smart`, preserves the
+complete original JSON in the survey's internal `legacy` field, then drops the
+old goal column. Since the old statuses have no equivalent score, migrated
+criteria start with `not_enough_data`, score 0 and confidence 0. Take a database
+backup before deploying migrations; apply the migration with `npm run db:deploy`
+and regenerate Prisma Client with `npm run db:generate`. New goals are created
+atomically with an initial survey. `smart` is no longer accepted in goal writes.
 
-On creation, the API saves the supplied/default survey, then requests suggestions
-from `${AI_SERVICE_URL}/v1/answers` using `gemini-3-8-flash`, with web search and
-images disabled. Set `AI_SERVICE_URL` to the private AI service origin (Compose
-already supplies `http://ai:8000`) and `AI_REQUEST_TIMEOUT_MS` to a positive
-timeout in milliseconds (default: 100000). Manual local development can use
-`http://localhost:8000`; Amvera needs a reachable AI service URL.
+Creation, changes to a goal's name or deadline, and edits to its goal
+description schedule an analysis. UI mode and status changes do not. Jobs are
+coalesced for two seconds, and a superseded job cannot overwrite newer results.
+`GET /api/smart-servey/:goalId/status` reports `idle`, `pending`, or `failed`,
+an error message, whether the latest survey is stale, and its timestamp.
+`POST /api/smart-servey/:goalId/generate` starts a new analysis. A failed
+analysis never deletes the goal or the last completed survey.
 
-The Nest adapter reads the project's name, its Description record by
-`entity=project`/`entity_id`, and existing project goals. It exports BlockNote
-text, including nested blocks and table cells, without editor metadata. The AI
-service remains unchanged: its paragraph block contains JSON with `specific`
-and `resonable`. Exactly three nonempty suggestions per criterion and a valid
-`resonable.status` are required. Only these two criteria are merged into SMART;
-other criteria and fields omitted by the model remain unchanged. If the SMART
-answer fails parsing or validation, Nest retries once with the expected
-structure and validation error. HTTP and transport errors are not retried.
-Each attempt has its own `AI_REQUEST_TIMEOUT_MS` timeout.
+### RabbitMQ worker
 
-The POST response keeps the goal fields and adds
-`creationStatus: { server: "success", ai: "success" | "failed" }`.
-Success is returned only after generated SMART is persisted. AI timeouts,
-HTTP errors, invalid responses or missing AI configuration are logged and
-return `ai: "failed"` while retaining the saved original goal.
-Database failures remain errors. The client refetches only the current
-project's goals after AI success, preserving the open SMART view, and displays
-the suggestions under Specific and Relevant. AI failure shows a Chakra warning
-without refetching or replacing the optimistic goal.
-The warning names the saved goal, explains that SMART suggestions were not
-received and that SMART can be completed manually. It wraps within the viewport,
-has an accessible close button, and remains available for 12 seconds.
+When `RABBITMQ_URL` is set, goal creation, relevant edits and regeneration
+write an outbox entry in the same PostgreSQL transaction as the job state. The
+worker publishes due entries to `smart.analysis` with publisher confirms and
+processes them with manual acknowledgements. Entries become eligible after two
+seconds; superseded jobs are skipped using `smartJobId`. A job waiting in the
+queue is not expired by the AI request timeout. After three failed attempts,
+spaced ten seconds apart, the job is marked failed and a message is published
+to `smart.analysis.dead`. Malformed messages are also dead-lettered. The
+existing generate endpoint starts a fresh job; inspect and acknowledge dead
+letters in RabbitMQ Management when investigating failures.
 
-Focused checks: `npm test -- src/goals/goals.service.spec.ts src/goals/smart-suggestions.service.spec.ts`.
-With the client dev server running, its browser checks can be executed in the
+Messages are persistent and both queues are durable. Delivery is at least once:
+crashes can cause a message or AI request to be repeated, but the guarded
+database transaction prevents a duplicate or obsolete result from being
+stored. The outbox retains published rows for deduplication and operational
+inspection; monitor its size and plan retention for a production deployment.
+The worker reconnects after broker failures. If the broker or worker is down,
+the API can still save goals and the outbox waits for the worker. Monitor queue
+depth, worker logs and failed jobs; the UI may remain pending while they are
+unavailable.
+
+The local Compose configuration enables this mode for both processes. For
+Amvera, leave `RABBITMQ_URL` unset to retain the original in-process mode.
+Do not set it on the API alone: queue mode also requires a separately deployed
+worker, a reachable persistent RabbitMQ, the same database and AI settings, and
+the committed migrations. A pending pre-queue job with no outbox entry is marked
+failed after the existing timeout when its status is queried. Drain the queue
+before switching back to in-process mode.
+
+Without `RABBITMQ_URL`, generation remains in the API process; an interrupted
+pending job is marked failed after its timeout and can be retried.
+
+Set `AI_SERVICE_URL` to the private AI service origin and
+`AI_REQUEST_TIMEOUT_MS` to a positive per-attempt timeout (default: 100000).
+The adapter sends the project name and description, other goals, and the goal's
+name, description, deadline, tasks and subtasks to `${AI_SERVICE_URL}/v1/answers`
+using `gemini-3-8-flash`, with web search and images disabled. BlockNote exports
+only text. The model must return all five criteria as validated JSON; invalid
+answers are retried once within an attempt. In queue mode, failures of an
+attempt are retried as described above; in in-process mode, HTTP/transport
+failures are reported without a retry. The client displays errors, shows progress while a job is pending,
+provides a history graph and supports applying or entering a goal name;
+other recommendations are informational.
+
+Focused checks: `npm test -- src/goals/goals.service.spec.ts src/smart-servey/smart-servey.service.spec.ts src/smart-servey/smart-queue.worker.spec.ts`.
+The optional `smart-queue.integration.spec.ts` requires `SMART_QUEUE_INTEGRATION=1`,
+`DATABASE_URL`, `RABBITMQ_URL`, and a fresh `npm run build`; run it only against a disposable migrated
+database and a disposable RabbitMQ instance, because it consumes the named
+SMART queues and creates and deletes test records.
+With the client dev server running, browser checks can be executed in the
 browser console (HTTP responses are mocked; no database goals are created):
 
 ```js

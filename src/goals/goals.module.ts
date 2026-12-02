@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { GoalsController } from './goals.controller.js';
 import { GoalsService } from './goals.service.js';
-import { SmartSuggestionsService } from './smart-suggestions.service.js';
+import { SmartServeyModule } from '../smart-servey/smart-servey.module.js';
 
 @Module({
   controllers: [GoalsController],
-  providers: [GoalsService, SmartSuggestionsService],
+  imports: [SmartServeyModule],
+  providers: [GoalsService],
 })
 export class GoalsModule {}

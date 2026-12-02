@@ -60,6 +60,8 @@ export const ModelName = {
   Fetus: 'Fetus',
   Description: 'Description',
   Goal: 'Goal',
+  SmartOutbox: 'SmartOutbox',
+  SmartServey: 'SmartServey',
   Task: 'Task',
   SubTask: 'SubTask',
   WeekInReviewPage: 'WeekInReviewPage',
@@ -216,10 +218,48 @@ export const GoalScalarFieldEnum = {
   creationDate: 'creationDate',
   timeSpent: 'timeSpent',
   dueDate: 'dueDate',
-  smart: 'smart'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  smartStatus: 'smartStatus',
+  smartJobId: 'smartJobId',
+  smartStartedAt: 'smartStartedAt',
+  smartError: 'smartError',
+  smartContentVersion: 'smartContentVersion'
 } as const
 
 export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
+
+
+export const SmartOutboxScalarFieldEnum = {
+  id: 'id',
+  goalId: 'goalId',
+  jobId: 'jobId',
+  attempt: 'attempt',
+  destination: 'destination',
+  availableAt: 'availableAt',
+  sentAt: 'sentAt',
+  leaseId: 'leaseId',
+  leaseUntil: 'leaseUntil',
+  createdAt: 'createdAt'
+} as const
+
+export type SmartOutboxScalarFieldEnum = (typeof SmartOutboxScalarFieldEnum)[keyof typeof SmartOutboxScalarFieldEnum]
+
+
+export const SmartServeyScalarFieldEnum = {
+  id: 'id',
+  goal_id: 'goal_id',
+  createdAt: 'createdAt',
+  sourceVersion: 'sourceVersion',
+  specific: 'specific',
+  measurable: 'measurable',
+  actionable: 'actionable',
+  reasonable: 'reasonable',
+  timeBound: 'timeBound',
+  legacy: 'legacy'
+} as const
+
+export type SmartServeyScalarFieldEnum = (typeof SmartServeyScalarFieldEnum)[keyof typeof SmartServeyScalarFieldEnum]
 
 
 export const TaskScalarFieldEnum = {

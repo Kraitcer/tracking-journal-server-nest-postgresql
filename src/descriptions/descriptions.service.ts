@@ -1,7 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { type Body, httpError, joiValidate, toPlain } from '../common/http.js';
 import { PrismaService } from '../database/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { deleteImagesReferencedBy } from '../uploads/upload-files.js';
+import { SmartServeyService } from '../smart-servey/smart-servey.service.js';
 import {
   createDescriptionJoiSchema,
   entityQueryJoiSchema,
@@ -29,7 +31,10 @@ function entityFilter(query: Body): Body {
 
 @Injectable()
 export class DescriptionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly smartServey: SmartServeyService,
+  ) {}
 
   async findByEntity(query: Body) {
     const descriptions = await this.prisma.description.findMany({
@@ -67,16 +72,21 @@ export class DescriptionsService {
     if (body.for?.entity !== undefined) data.entity = body.for.entity;
     if (body.for?.entity_id !== undefined) data.entity_id = body.for.entity_id;
     if (body.body !== undefined) data.body = body.body;
-    const result = await this.prisma.description.updateMany({
-      where: { id },
-      data,
-    });
-    if (!result.count) {
-      throw httpError(HttpStatus.NOT_FOUND, 'Description not found');
-    }
-    const description = await this.prisma.description.findUnique({
-      where: { id },
-    });
+    const update = async (tx: PrismaService | Prisma.TransactionClient) => {
+      const result = await tx.description.updateMany({ where: { id }, data });
+      if (!result.count) throw httpError(HttpStatus.NOT_FOUND, 'Description not found');
+      const description = await tx.description.findUnique({ where: { id } });
+      if (description?.entity === 'goal' && body.body !== undefined) {
+        await this.smartServey.goalDescriptionChanged(
+          description.entity_id,
+          this.smartServey.usesQueue ? tx : undefined,
+        );
+      }
+      return description;
+    };
+    const description = this.smartServey.usesQueue
+      ? await this.prisma.$transaction(update)
+      : await update(this.prisma);
     return toResponse(description);
   }
 

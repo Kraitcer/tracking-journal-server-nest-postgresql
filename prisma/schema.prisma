@@ -141,11 +141,54 @@ model Goal {
   creationDate     String?
   timeSpent        String?
   dueDate          String?
-  smart            Json    @default("{\"specific\":{\"status\":\"newGoal\",\"definition\":\"(Specific):\\nGoals should be well-defined and unambiguous. Ask: What exactly needs to be accomplished? Who is involved?\",\"currentNameConclusion\":null,\"proposedNames\":null},\"mesurable\":{\"status\":\"newGoal\",\"definition\":\"(Mesurable):\\nGoals should have measurable criteria. Ask: How will progress be tracked and measured?\",\"currentGoalConclusion\":null,\"proposedMeasures\":null},\"actionable\":{\"status\":\"newGoal\",\"definition\":\"(Actionable):\\nGoals should be actionable. Ask: What specific actions need to be taken to achieve the goal?\",\"currentGoalConclusion\":null,\"proposedActions\":null},\"resonable\":{\"status\":\"newGoal\",\"definition\":\"(Resonable):\\nGoals should be reasonable and attainable. Ask: Is the goal realistic given the available resources and constraints?\",\"currentGoalConclusion\":null,\"proposedReasons\":null},\"timeBound\":{\"status\":\"newGoal\",\"definition\":\"(TimeBound):\\nGoals should have a clear timeframe. Ask: What is the deadline for achieving the goal?\",\"currentGoalConclusion\":null,\"proposedTimeFrames\":null}}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now())
+  smartStatus      String   @default("idle")
+  smartJobId       String?
+  smartStartedAt   DateTime?
+  smartError       String?
+  smartContentVersion String?
+  smartSurveys     SmartServey[]
+  smartOutbox      SmartOutbox[]
 
   @@index([currentProjectID, status])
   @@index([currentProjectID, priority])
   @@map("goals")
+}
+
+model SmartOutbox {
+  id          String    @id @default(uuid())
+  goalId      String
+  goal        Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  jobId       String
+  attempt     Int
+  destination String
+  availableAt DateTime
+  sentAt      DateTime?
+  leaseId     String?
+  leaseUntil  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([jobId, attempt, destination])
+  @@index([sentAt, availableAt])
+  @@map("smart_outbox")
+}
+
+model SmartServey {
+  id         String   @id @default(cuid())
+  goal_id    String
+  goal       Goal     @relation(fields: [goal_id], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  sourceVersion String?
+  specific   Json
+  measurable Json
+  actionable Json
+  reasonable Json
+  timeBound  Json
+  legacy     Json?
+
+  @@index([goal_id, createdAt(sort: Desc)])
+  @@map("smartServeys")
 }
 
 model Task {

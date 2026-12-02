@@ -48,6 +48,13 @@ export type GoalMinAggregateOutputType = {
   creationDate: string | null
   timeSpent: string | null
   dueDate: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
+  smartStatus: string | null
+  smartJobId: string | null
+  smartStartedAt: Date | null
+  smartError: string | null
+  smartContentVersion: string | null
 }
 
 export type GoalMaxAggregateOutputType = {
@@ -62,6 +69,13 @@ export type GoalMaxAggregateOutputType = {
   creationDate: string | null
   timeSpent: string | null
   dueDate: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
+  smartStatus: string | null
+  smartJobId: string | null
+  smartStartedAt: Date | null
+  smartError: string | null
+  smartContentVersion: string | null
 }
 
 export type GoalCountAggregateOutputType = {
@@ -76,7 +90,13 @@ export type GoalCountAggregateOutputType = {
   creationDate: number
   timeSpent: number
   dueDate: number
-  smart: number
+  createdAt: number
+  updatedAt: number
+  smartStatus: number
+  smartJobId: number
+  smartStartedAt: number
+  smartError: number
+  smartContentVersion: number
   _all: number
 }
 
@@ -103,6 +123,13 @@ export type GoalMinAggregateInputType = {
   creationDate?: true
   timeSpent?: true
   dueDate?: true
+  createdAt?: true
+  updatedAt?: true
+  smartStatus?: true
+  smartJobId?: true
+  smartStartedAt?: true
+  smartError?: true
+  smartContentVersion?: true
 }
 
 export type GoalMaxAggregateInputType = {
@@ -117,6 +144,13 @@ export type GoalMaxAggregateInputType = {
   creationDate?: true
   timeSpent?: true
   dueDate?: true
+  createdAt?: true
+  updatedAt?: true
+  smartStatus?: true
+  smartJobId?: true
+  smartStartedAt?: true
+  smartError?: true
+  smartContentVersion?: true
 }
 
 export type GoalCountAggregateInputType = {
@@ -131,7 +165,13 @@ export type GoalCountAggregateInputType = {
   creationDate?: true
   timeSpent?: true
   dueDate?: true
-  smart?: true
+  createdAt?: true
+  updatedAt?: true
+  smartStatus?: true
+  smartJobId?: true
+  smartStartedAt?: true
+  smartError?: true
+  smartContentVersion?: true
   _all?: true
 }
 
@@ -233,7 +273,13 @@ export type GoalGroupByOutputType = {
   creationDate: string | null
   timeSpent: string | null
   dueDate: string | null
-  smart: runtime.JsonValue
+  createdAt: Date
+  updatedAt: Date
+  smartStatus: string
+  smartJobId: string | null
+  smartStartedAt: Date | null
+  smartError: string | null
+  smartContentVersion: string | null
   _count: GoalCountAggregateOutputType | null
   _avg: GoalAvgAggregateOutputType | null
   _sum: GoalSumAggregateOutputType | null
@@ -271,7 +317,15 @@ export type GoalWhereInput = {
   creationDate?: Prisma.StringNullableFilter<"Goal"> | string | null
   timeSpent?: Prisma.StringNullableFilter<"Goal"> | string | null
   dueDate?: Prisma.StringNullableFilter<"Goal"> | string | null
-  smart?: Prisma.JsonFilter<"Goal">
+  createdAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
+  smartStatus?: Prisma.StringFilter<"Goal"> | string
+  smartJobId?: Prisma.StringNullableFilter<"Goal"> | string | null
+  smartStartedAt?: Prisma.DateTimeNullableFilter<"Goal"> | Date | string | null
+  smartError?: Prisma.StringNullableFilter<"Goal"> | string | null
+  smartContentVersion?: Prisma.StringNullableFilter<"Goal"> | string | null
+  smartSurveys?: Prisma.SmartServeyListRelationFilter
+  smartOutbox?: Prisma.SmartOutboxListRelationFilter
 }
 
 export type GoalOrderByWithRelationInput = {
@@ -286,7 +340,15 @@ export type GoalOrderByWithRelationInput = {
   creationDate?: Prisma.SortOrderInput | Prisma.SortOrder
   timeSpent?: Prisma.SortOrderInput | Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  smart?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  smartStatus?: Prisma.SortOrder
+  smartJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartError?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartContentVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartSurveys?: Prisma.SmartServeyOrderByRelationAggregateInput
+  smartOutbox?: Prisma.SmartOutboxOrderByRelationAggregateInput
 }
 
 export type GoalWhereUniqueInput = Prisma.AtLeast<{
@@ -304,7 +366,15 @@ export type GoalWhereUniqueInput = Prisma.AtLeast<{
   creationDate?: Prisma.StringNullableFilter<"Goal"> | string | null
   timeSpent?: Prisma.StringNullableFilter<"Goal"> | string | null
   dueDate?: Prisma.StringNullableFilter<"Goal"> | string | null
-  smart?: Prisma.JsonFilter<"Goal">
+  createdAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
+  smartStatus?: Prisma.StringFilter<"Goal"> | string
+  smartJobId?: Prisma.StringNullableFilter<"Goal"> | string | null
+  smartStartedAt?: Prisma.DateTimeNullableFilter<"Goal"> | Date | string | null
+  smartError?: Prisma.StringNullableFilter<"Goal"> | string | null
+  smartContentVersion?: Prisma.StringNullableFilter<"Goal"> | string | null
+  smartSurveys?: Prisma.SmartServeyListRelationFilter
+  smartOutbox?: Prisma.SmartOutboxListRelationFilter
 }, "id">
 
 export type GoalOrderByWithAggregationInput = {
@@ -319,7 +389,13 @@ export type GoalOrderByWithAggregationInput = {
   creationDate?: Prisma.SortOrderInput | Prisma.SortOrder
   timeSpent?: Prisma.SortOrderInput | Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
-  smart?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  smartStatus?: Prisma.SortOrder
+  smartJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartError?: Prisma.SortOrderInput | Prisma.SortOrder
+  smartContentVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GoalCountOrderByAggregateInput
   _avg?: Prisma.GoalAvgOrderByAggregateInput
   _max?: Prisma.GoalMaxOrderByAggregateInput
@@ -342,7 +418,13 @@ export type GoalScalarWhereWithAggregatesInput = {
   creationDate?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
   timeSpent?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
   dueDate?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
-  smart?: Prisma.JsonWithAggregatesFilter<"Goal">
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Goal"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Goal"> | Date | string
+  smartStatus?: Prisma.StringWithAggregatesFilter<"Goal"> | string
+  smartJobId?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
+  smartStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Goal"> | Date | string | null
+  smartError?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
+  smartContentVersion?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
 }
 
 export type GoalCreateInput = {
@@ -357,7 +439,15 @@ export type GoalCreateInput = {
   creationDate?: string | null
   timeSpent?: string | null
   dueDate?: string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
+  smartSurveys?: Prisma.SmartServeyCreateNestedManyWithoutGoalInput
+  smartOutbox?: Prisma.SmartOutboxCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateInput = {
@@ -372,7 +462,15 @@ export type GoalUncheckedCreateInput = {
   creationDate?: string | null
   timeSpent?: string | null
   dueDate?: string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
+  smartSurveys?: Prisma.SmartServeyUncheckedCreateNestedManyWithoutGoalInput
+  smartOutbox?: Prisma.SmartOutboxUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUpdateInput = {
@@ -387,7 +485,15 @@ export type GoalUpdateInput = {
   creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartSurveys?: Prisma.SmartServeyUpdateManyWithoutGoalNestedInput
+  smartOutbox?: Prisma.SmartOutboxUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateInput = {
@@ -402,7 +508,15 @@ export type GoalUncheckedUpdateInput = {
   creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartSurveys?: Prisma.SmartServeyUncheckedUpdateManyWithoutGoalNestedInput
+  smartOutbox?: Prisma.SmartOutboxUncheckedUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalCreateManyInput = {
@@ -417,7 +531,13 @@ export type GoalCreateManyInput = {
   creationDate?: string | null
   timeSpent?: string | null
   dueDate?: string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
 }
 
 export type GoalUpdateManyMutationInput = {
@@ -432,7 +552,13 @@ export type GoalUpdateManyMutationInput = {
   creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoalUncheckedUpdateManyInput = {
@@ -447,7 +573,13 @@ export type GoalUncheckedUpdateManyInput = {
   creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smart?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoalCountOrderByAggregateInput = {
@@ -462,7 +594,13 @@ export type GoalCountOrderByAggregateInput = {
   creationDate?: Prisma.SortOrder
   timeSpent?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
-  smart?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  smartStatus?: Prisma.SortOrder
+  smartJobId?: Prisma.SortOrder
+  smartStartedAt?: Prisma.SortOrder
+  smartError?: Prisma.SortOrder
+  smartContentVersion?: Prisma.SortOrder
 }
 
 export type GoalAvgOrderByAggregateInput = {
@@ -482,6 +620,13 @@ export type GoalMaxOrderByAggregateInput = {
   creationDate?: Prisma.SortOrder
   timeSpent?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  smartStatus?: Prisma.SortOrder
+  smartJobId?: Prisma.SortOrder
+  smartStartedAt?: Prisma.SortOrder
+  smartError?: Prisma.SortOrder
+  smartContentVersion?: Prisma.SortOrder
 }
 
 export type GoalMinOrderByAggregateInput = {
@@ -496,6 +641,13 @@ export type GoalMinOrderByAggregateInput = {
   creationDate?: Prisma.SortOrder
   timeSpent?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  smartStatus?: Prisma.SortOrder
+  smartJobId?: Prisma.SortOrder
+  smartStartedAt?: Prisma.SortOrder
+  smartError?: Prisma.SortOrder
+  smartContentVersion?: Prisma.SortOrder
 }
 
 export type GoalSumOrderByAggregateInput = {
@@ -503,6 +655,289 @@ export type GoalSumOrderByAggregateInput = {
   subTasks?: Prisma.SortOrder
 }
 
+export type GoalScalarRelationFilter = {
+  is?: Prisma.GoalWhereInput
+  isNot?: Prisma.GoalWhereInput
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type GoalCreateNestedOneWithoutSmartOutboxInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutSmartOutboxInput, Prisma.GoalUncheckedCreateWithoutSmartOutboxInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSmartOutboxInput
+  connect?: Prisma.GoalWhereUniqueInput
+}
+
+export type GoalUpdateOneRequiredWithoutSmartOutboxNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutSmartOutboxInput, Prisma.GoalUncheckedCreateWithoutSmartOutboxInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSmartOutboxInput
+  upsert?: Prisma.GoalUpsertWithoutSmartOutboxInput
+  connect?: Prisma.GoalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutSmartOutboxInput, Prisma.GoalUpdateWithoutSmartOutboxInput>, Prisma.GoalUncheckedUpdateWithoutSmartOutboxInput>
+}
+
+export type GoalCreateNestedOneWithoutSmartSurveysInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutSmartSurveysInput, Prisma.GoalUncheckedCreateWithoutSmartSurveysInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSmartSurveysInput
+  connect?: Prisma.GoalWhereUniqueInput
+}
+
+export type GoalUpdateOneRequiredWithoutSmartSurveysNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutSmartSurveysInput, Prisma.GoalUncheckedCreateWithoutSmartSurveysInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSmartSurveysInput
+  upsert?: Prisma.GoalUpsertWithoutSmartSurveysInput
+  connect?: Prisma.GoalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutSmartSurveysInput, Prisma.GoalUpdateWithoutSmartSurveysInput>, Prisma.GoalUncheckedUpdateWithoutSmartSurveysInput>
+}
+
+export type GoalCreateWithoutSmartOutboxInput = {
+  id?: string
+  goalName?: string | null
+  currentProjectID?: string | null
+  description?: string | null
+  priority?: number
+  status?: string | null
+  padMode?: string
+  subTasks?: number
+  creationDate?: string | null
+  timeSpent?: string | null
+  dueDate?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
+  smartSurveys?: Prisma.SmartServeyCreateNestedManyWithoutGoalInput
+}
+
+export type GoalUncheckedCreateWithoutSmartOutboxInput = {
+  id?: string
+  goalName?: string | null
+  currentProjectID?: string | null
+  description?: string | null
+  priority?: number
+  status?: string | null
+  padMode?: string
+  subTasks?: number
+  creationDate?: string | null
+  timeSpent?: string | null
+  dueDate?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
+  smartSurveys?: Prisma.SmartServeyUncheckedCreateNestedManyWithoutGoalInput
+}
+
+export type GoalCreateOrConnectWithoutSmartOutboxInput = {
+  where: Prisma.GoalWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalCreateWithoutSmartOutboxInput, Prisma.GoalUncheckedCreateWithoutSmartOutboxInput>
+}
+
+export type GoalUpsertWithoutSmartOutboxInput = {
+  update: Prisma.XOR<Prisma.GoalUpdateWithoutSmartOutboxInput, Prisma.GoalUncheckedUpdateWithoutSmartOutboxInput>
+  create: Prisma.XOR<Prisma.GoalCreateWithoutSmartOutboxInput, Prisma.GoalUncheckedCreateWithoutSmartOutboxInput>
+  where?: Prisma.GoalWhereInput
+}
+
+export type GoalUpdateToOneWithWhereWithoutSmartOutboxInput = {
+  where?: Prisma.GoalWhereInput
+  data: Prisma.XOR<Prisma.GoalUpdateWithoutSmartOutboxInput, Prisma.GoalUncheckedUpdateWithoutSmartOutboxInput>
+}
+
+export type GoalUpdateWithoutSmartOutboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  goalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProjectID?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  padMode?: Prisma.StringFieldUpdateOperationsInput | string
+  subTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartSurveys?: Prisma.SmartServeyUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateWithoutSmartOutboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  goalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProjectID?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  padMode?: Prisma.StringFieldUpdateOperationsInput | string
+  subTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartSurveys?: Prisma.SmartServeyUncheckedUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalCreateWithoutSmartSurveysInput = {
+  id?: string
+  goalName?: string | null
+  currentProjectID?: string | null
+  description?: string | null
+  priority?: number
+  status?: string | null
+  padMode?: string
+  subTasks?: number
+  creationDate?: string | null
+  timeSpent?: string | null
+  dueDate?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
+  smartOutbox?: Prisma.SmartOutboxCreateNestedManyWithoutGoalInput
+}
+
+export type GoalUncheckedCreateWithoutSmartSurveysInput = {
+  id?: string
+  goalName?: string | null
+  currentProjectID?: string | null
+  description?: string | null
+  priority?: number
+  status?: string | null
+  padMode?: string
+  subTasks?: number
+  creationDate?: string | null
+  timeSpent?: string | null
+  dueDate?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  smartStatus?: string
+  smartJobId?: string | null
+  smartStartedAt?: Date | string | null
+  smartError?: string | null
+  smartContentVersion?: string | null
+  smartOutbox?: Prisma.SmartOutboxUncheckedCreateNestedManyWithoutGoalInput
+}
+
+export type GoalCreateOrConnectWithoutSmartSurveysInput = {
+  where: Prisma.GoalWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalCreateWithoutSmartSurveysInput, Prisma.GoalUncheckedCreateWithoutSmartSurveysInput>
+}
+
+export type GoalUpsertWithoutSmartSurveysInput = {
+  update: Prisma.XOR<Prisma.GoalUpdateWithoutSmartSurveysInput, Prisma.GoalUncheckedUpdateWithoutSmartSurveysInput>
+  create: Prisma.XOR<Prisma.GoalCreateWithoutSmartSurveysInput, Prisma.GoalUncheckedCreateWithoutSmartSurveysInput>
+  where?: Prisma.GoalWhereInput
+}
+
+export type GoalUpdateToOneWithWhereWithoutSmartSurveysInput = {
+  where?: Prisma.GoalWhereInput
+  data: Prisma.XOR<Prisma.GoalUpdateWithoutSmartSurveysInput, Prisma.GoalUncheckedUpdateWithoutSmartSurveysInput>
+}
+
+export type GoalUpdateWithoutSmartSurveysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  goalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProjectID?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  padMode?: Prisma.StringFieldUpdateOperationsInput | string
+  subTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartOutbox?: Prisma.SmartOutboxUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateWithoutSmartSurveysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  goalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentProjectID?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  padMode?: Prisma.StringFieldUpdateOperationsInput | string
+  subTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  creationDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeSpent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  smartStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  smartJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  smartError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartContentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smartOutbox?: Prisma.SmartOutboxUncheckedUpdateManyWithoutGoalNestedInput
+}
+
+
+/**
+ * Count Type GoalCountOutputType
+ */
+
+export type GoalCountOutputType = {
+  smartSurveys: number
+  smartOutbox: number
+}
+
+export type GoalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  smartSurveys?: boolean | GoalCountOutputTypeCountSmartSurveysArgs
+  smartOutbox?: boolean | GoalCountOutputTypeCountSmartOutboxArgs
+}
+
+/**
+ * GoalCountOutputType without action
+ */
+export type GoalCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoalCountOutputType
+   */
+  select?: Prisma.GoalCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * GoalCountOutputType without action
+ */
+export type GoalCountOutputTypeCountSmartSurveysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SmartServeyWhereInput
+}
+
+/**
+ * GoalCountOutputType without action
+ */
+export type GoalCountOutputTypeCountSmartOutboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SmartOutboxWhereInput
+}
 
 
 export type GoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -517,7 +952,16 @@ export type GoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   creationDate?: boolean
   timeSpent?: boolean
   dueDate?: boolean
-  smart?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  smartStatus?: boolean
+  smartJobId?: boolean
+  smartStartedAt?: boolean
+  smartError?: boolean
+  smartContentVersion?: boolean
+  smartSurveys?: boolean | Prisma.Goal$smartSurveysArgs<ExtArgs>
+  smartOutbox?: boolean | Prisma.Goal$smartOutboxArgs<ExtArgs>
+  _count?: boolean | Prisma.GoalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goal"]>
 
 export type GoalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -532,7 +976,13 @@ export type GoalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   creationDate?: boolean
   timeSpent?: boolean
   dueDate?: boolean
-  smart?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  smartStatus?: boolean
+  smartJobId?: boolean
+  smartStartedAt?: boolean
+  smartError?: boolean
+  smartContentVersion?: boolean
 }, ExtArgs["result"]["goal"]>
 
 export type GoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -547,7 +997,13 @@ export type GoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   creationDate?: boolean
   timeSpent?: boolean
   dueDate?: boolean
-  smart?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  smartStatus?: boolean
+  smartJobId?: boolean
+  smartStartedAt?: boolean
+  smartError?: boolean
+  smartContentVersion?: boolean
 }, ExtArgs["result"]["goal"]>
 
 export type GoalSelectScalar = {
@@ -562,14 +1018,30 @@ export type GoalSelectScalar = {
   creationDate?: boolean
   timeSpent?: boolean
   dueDate?: boolean
-  smart?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  smartStatus?: boolean
+  smartJobId?: boolean
+  smartStartedAt?: boolean
+  smartError?: boolean
+  smartContentVersion?: boolean
 }
 
-export type GoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "goalName" | "currentProjectID" | "description" | "priority" | "status" | "padMode" | "subTasks" | "creationDate" | "timeSpent" | "dueDate" | "smart", ExtArgs["result"]["goal"]>
+export type GoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "goalName" | "currentProjectID" | "description" | "priority" | "status" | "padMode" | "subTasks" | "creationDate" | "timeSpent" | "dueDate" | "createdAt" | "updatedAt" | "smartStatus" | "smartJobId" | "smartStartedAt" | "smartError" | "smartContentVersion", ExtArgs["result"]["goal"]>
+export type GoalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  smartSurveys?: boolean | Prisma.Goal$smartSurveysArgs<ExtArgs>
+  smartOutbox?: boolean | Prisma.Goal$smartOutboxArgs<ExtArgs>
+  _count?: boolean | Prisma.GoalCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type GoalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type GoalIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $GoalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Goal"
-  objects: {}
+  objects: {
+    smartSurveys: Prisma.$SmartServeyPayload<ExtArgs>[]
+    smartOutbox: Prisma.$SmartOutboxPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     goalName: string | null
@@ -582,7 +1054,13 @@ export type $GoalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     creationDate: string | null
     timeSpent: string | null
     dueDate: string | null
-    smart: runtime.JsonValue
+    createdAt: Date
+    updatedAt: Date
+    smartStatus: string
+    smartJobId: string | null
+    smartStartedAt: Date | null
+    smartError: string | null
+    smartContentVersion: string | null
   }, ExtArgs["result"]["goal"]>
   composites: {}
 }
@@ -977,6 +1455,8 @@ readonly fields: GoalFieldRefs;
  */
 export interface Prisma__GoalClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  smartSurveys<T extends Prisma.Goal$smartSurveysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$smartSurveysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SmartServeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  smartOutbox<T extends Prisma.Goal$smartOutboxArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$smartOutboxArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SmartOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1017,7 +1497,13 @@ export interface GoalFieldRefs {
   readonly creationDate: Prisma.FieldRef<"Goal", 'String'>
   readonly timeSpent: Prisma.FieldRef<"Goal", 'String'>
   readonly dueDate: Prisma.FieldRef<"Goal", 'String'>
-  readonly smart: Prisma.FieldRef<"Goal", 'Json'>
+  readonly createdAt: Prisma.FieldRef<"Goal", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Goal", 'DateTime'>
+  readonly smartStatus: Prisma.FieldRef<"Goal", 'String'>
+  readonly smartJobId: Prisma.FieldRef<"Goal", 'String'>
+  readonly smartStartedAt: Prisma.FieldRef<"Goal", 'DateTime'>
+  readonly smartError: Prisma.FieldRef<"Goal", 'String'>
+  readonly smartContentVersion: Prisma.FieldRef<"Goal", 'String'>
 }
     
 
@@ -1034,6 +1520,10 @@ export type GoalFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Goal
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
   /**
    * Filter, which Goal to fetch.
    */
@@ -1053,6 +1543,10 @@ export type GoalFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  /**
    * Filter, which Goal to fetch.
    */
   where: Prisma.GoalWhereUniqueInput
@@ -1070,6 +1564,10 @@ export type GoalFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the Goal
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
   /**
    * Filter, which Goal to fetch.
    */
@@ -1119,6 +1617,10 @@ export type GoalFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  /**
    * Filter, which Goal to fetch.
    */
   where?: Prisma.GoalWhereInput
@@ -1166,6 +1668,10 @@ export type GoalFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Goal
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
   /**
    * Filter, which Goals to fetch.
    */
@@ -1215,6 +1721,10 @@ export type GoalCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  /**
    * The data needed to create a Goal.
    */
   data?: Prisma.XOR<Prisma.GoalCreateInput, Prisma.GoalUncheckedCreateInput>
@@ -1262,6 +1772,10 @@ export type GoalUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Omit specific fields from the Goal
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
   /**
    * The data needed to update a Goal.
    */
@@ -1329,6 +1843,10 @@ export type GoalUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  /**
    * The filter to search for the Goal to update in case it exists.
    */
   where: Prisma.GoalWhereUniqueInput
@@ -1355,6 +1873,10 @@ export type GoalDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  /**
    * Filter which Goal to delete.
    */
   where: Prisma.GoalWhereUniqueInput
@@ -1375,6 +1897,54 @@ export type GoalDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Goal.smartSurveys
+ */
+export type Goal$smartSurveysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SmartServey
+   */
+  select?: Prisma.SmartServeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SmartServey
+   */
+  omit?: Prisma.SmartServeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SmartServeyInclude<ExtArgs> | null
+  where?: Prisma.SmartServeyWhereInput
+  orderBy?: Prisma.SmartServeyOrderByWithRelationInput | Prisma.SmartServeyOrderByWithRelationInput[]
+  cursor?: Prisma.SmartServeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SmartServeyScalarFieldEnum | Prisma.SmartServeyScalarFieldEnum[]
+}
+
+/**
+ * Goal.smartOutbox
+ */
+export type Goal$smartOutboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SmartOutbox
+   */
+  select?: Prisma.SmartOutboxSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SmartOutbox
+   */
+  omit?: Prisma.SmartOutboxOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SmartOutboxInclude<ExtArgs> | null
+  where?: Prisma.SmartOutboxWhereInput
+  orderBy?: Prisma.SmartOutboxOrderByWithRelationInput | Prisma.SmartOutboxOrderByWithRelationInput[]
+  cursor?: Prisma.SmartOutboxWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SmartOutboxScalarFieldEnum | Prisma.SmartOutboxScalarFieldEnum[]
+}
+
+/**
  * Goal without action
  */
 export type GoalDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1386,4 +1956,8 @@ export type GoalDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the Goal
    */
   omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
 }

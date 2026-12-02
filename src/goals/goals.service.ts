@@ -3,9 +3,15 @@ import { type Body, httpError, joiValidate } from '../common/http.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Goal } from '../generated/prisma/client.js';
 import { goalCreateJoiSchema, goalJoiSchema } from './goal.schema.js';
-import { SmartSuggestionsService } from './smart-suggestions.service.js';
+import { SmartServeyService } from '../smart-servey/smart-servey.service.js';
+import { initialCriteria } from '../smart-servey/smart-servey.js';
 
 const NOT_FOUND = 'Fucking fuck...';
+
+function publicGoal(goal: Goal) {
+  const { smartStatus, smartJobId, smartStartedAt, smartError, smartContentVersion, ...fields } = goal;
+  return fields;
+}
 
 function mapGoalFields(body: Body): Body {
   const {
@@ -19,7 +25,6 @@ function mapGoalFields(body: Body): Body {
     creationDate,
     timeSpent,
     dueDate,
-    smart,
   } = body;
   return {
     id: id ?? _id,
@@ -31,7 +36,6 @@ function mapGoalFields(body: Body): Body {
     creationDate,
     timeSpent,
     dueDate,
-    smart,
   };
 }
 
@@ -39,7 +43,7 @@ function mapGoalFields(body: Body): Body {
 export class GoalsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly smartSuggestions: SmartSuggestionsService,
+    private readonly smartServey: SmartServeyService,
   ) {}
 
   async allGoalsInfo(userId: string) {
@@ -96,7 +100,7 @@ export class GoalsService {
     return this.withCounters(goals);
   }
 
-  private async withCounters(goals: any[]) {
+  private async withCounters(goals: Goal[]) {
     if (goals.length === 0) return [];
     const goalIds = goals.map((goal) => goal.id);
     const [subTaskCounts, taskCounts] = await Promise.all([
@@ -118,42 +122,31 @@ export class GoalsService {
       taskCounts.map((entry) => [entry.goal_id, entry._count._all]),
     );
 
-    return goals.map((goal) => ({
+    return goals.map((goal) => Object.assign({
       id: goal.id,
       padMode: goal.padMode || 'goalsPageMain',
       subTasks: subTasksByGoal.get(goal.id) ?? 0,
       tasks: tasksByGoal.get(goal.id) ?? 0,
-      ...goal,
-    }));
+    }, publicGoal(goal)));
   }
 
   async create(body: Body) {
     joiValidate(goalCreateJoiSchema, body);
-    const goal = await this.prisma.goal.create({
-      data: mapGoalFields(body),
-    });
-    const suggestions = await this.smartSuggestions.generate(
-      goal.currentProjectID,
-      goal.id,
-      goal.goalName,
-    );
-    if (!suggestions) {
-      return { ...goal, creationStatus: { server: 'success', ai: 'failed' } };
-    }
-    const [updatedGoal] = await this.prisma.$queryRaw<Goal[]>`
-      UPDATE "goals"
-      SET "smart" = jsonb_set(
-        jsonb_set("smart", '{specific}', "smart"->'specific' || ${JSON.stringify(suggestions.specific)}::jsonb),
-        '{resonable}', "smart"->'resonable' || ${JSON.stringify(suggestions.resonable)}::jsonb
-      )
-      WHERE "id" = ${goal.id}
-      RETURNING *
-    `;
-    if (!updatedGoal) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
-    return {
-      ...updatedGoal,
-      creationStatus: { server: 'success', ai: 'success' },
+    const job = this.smartServey.newJob();
+    const data = {
+      ...mapGoalFields(body),
+      ...job,
+      smartSurveys: { create: initialCriteria() },
     };
+    const goal = this.smartServey.usesQueue
+      ? await this.prisma.$transaction(async (tx) => {
+        const created = await tx.goal.create({ data });
+        await this.smartServey.enqueue(tx, created.id, job.smartJobId);
+        return created;
+      })
+      : await this.prisma.goal.create({ data });
+    this.smartServey.generateForNewGoal(goal.id, job.smartJobId);
+    return publicGoal(goal);
   }
 
   async reorder(body: Body) {
@@ -198,12 +191,29 @@ export class GoalsService {
       Object.entries(body ?? {}).filter(([, value]) => value !== ''),
     );
     joiValidate(goalJoiSchema, changes);
-    const result = await this.prisma.goal.updateMany({
-      where: { id },
-      data: changes,
-    });
+    const previous = await this.prisma.goal.findUnique({ where: { id } });
+    if (!previous) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
+    const contentChanged = (['goalName', 'description', 'dueDate'] as const).some(
+      (field) => changes[field] !== undefined && changes[field] !== previous[field],
+    );
+    const job = contentChanged ? this.smartServey.newJob() : undefined;
+    const data = {
+      ...changes,
+      updatedAt: new Date(),
+      ...(job ? { ...job, smartContentVersion: job.smartJobId } : {}),
+    };
+    const result = job && this.smartServey.usesQueue
+      ? await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.goal.updateMany({ where: { id }, data });
+        if (updated.count) await this.smartServey.enqueue(tx, id, job.smartJobId);
+        return updated;
+      })
+      : await this.prisma.goal.updateMany({ where: { id }, data });
     if (!result.count) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
-    return this.prisma.goal.findUnique({ where: { id } });
+    const goal = await this.prisma.goal.findUnique({ where: { id } });
+    if (!goal) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
+    if (job) this.smartServey.runInBackground(id, job.smartJobId);
+    return publicGoal(goal);
   }
 
   async removeByProject(projectID: string) {
@@ -224,6 +234,6 @@ export class GoalsService {
     const goal = await this.prisma.goal.findUnique({ where: { id } });
     if (!goal) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
     await this.prisma.goal.delete({ where: { id } });
-    return goal;
+    return publicGoal(goal);
   }
 }

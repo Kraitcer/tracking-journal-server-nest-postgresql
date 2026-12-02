@@ -79,9 +79,9 @@ describe('SMART AI adapter', () => {
   });
 
   it('sends project, plain BlockNote text and existing goals using the unchanged AI contract', async () => {
-    expect(await service.generate('project-1', 'new-goal', 'Read')).toEqual(
-      generated,
-    );
+    expect(
+      await service.generateForNewGoal('project-1', 'new-goal', 'Read'),
+    ).toEqual(generated);
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toBe('http://ai:8000/v1/answers');
     const request = JSON.parse(options.body);
@@ -99,6 +99,8 @@ describe('SMART AI adapter', () => {
       existingGoals: [{ goalName: 'Existing goal', status: 'done' }],
     });
     expect(request.question).toContain('Read');
+    expect(request.question).toContain('one maximally specific, one concise');
+    expect(request.question).toContain('do not invent numerical targets');
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(prisma.goal.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -160,9 +162,9 @@ describe('SMART AI adapter', () => {
         ],
       }),
     });
-    expect(await service.generate('project-1', 'goal', 'Read')).toEqual(
-      generated,
-    );
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toEqual(generated);
     expect(
       JSON.parse(JSON.parse(fetchMock.mock.calls[0][1].body).records[0].text)
         .description,
@@ -180,9 +182,9 @@ describe('SMART AI adapter', () => {
       }),
     });
 
-    expect(await service.generate('project-1', 'goal', 'Read')).toEqual(
-      generated,
-    );
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toEqual(generated);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const first = JSON.parse(fetchMock.mock.calls[0][1].body);
     const retry = JSON.parse(fetchMock.mock.calls[1][1].body);
@@ -197,22 +199,29 @@ describe('SMART AI adapter', () => {
     expect(retry.question).toContain('"specific":');
     expect(retry.question).toContain('"resonable":');
     expect(retry.question).toContain('Read');
+    expect(retry.question).toContain('do not invent numerical targets');
   });
 
   it('keeps the retry within the question limit without dropping the goal name', async () => {
-    await service.generate('project-1', 'goal', 'Read');
-    const initialQuestion = JSON.parse(fetchMock.mock.calls[0][1].body).question;
-    const goalName = 'a'.repeat(4000 - (initialQuestion.length - 'Read'.length));
+    await service.generateForNewGoal('project-1', 'goal', 'Read');
+    const initialQuestion = JSON.parse(
+      fetchMock.mock.calls[0][1].body,
+    ).question;
+    const goalName = 'a'.repeat(
+      4000 - (initialQuestion.length - 'Read'.length),
+    );
     fetchMock.mockClear();
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ blocks: [{ type: 'paragraph', text: 'Not JSON' }] }),
     });
-    expect(await service.generate('project-1', 'goal', goalName)).toEqual(
-      generated,
-    );
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', goalName),
+    ).toEqual(generated);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).question.length).toBe(4000);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).question.length).toBe(
+      4000,
+    );
     const retry = JSON.parse(fetchMock.mock.calls[1][1].body);
     expect(retry.question.length).toBeLessThanOrEqual(4000);
     expect(retry.question).toContain(goalName);
@@ -265,7 +274,9 @@ describe('SMART AI adapter', () => {
     },
   ])('rejects malformed or invalid SMART answers %j', async (response) => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => response });
-    expect(await service.generate('project-1', 'goal', 'Read')).toBeNull();
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(warnMock).toHaveBeenCalled();
   });
@@ -275,24 +286,32 @@ describe('SMART AI adapter', () => {
     new DOMException('Timed out', 'TimeoutError'),
   ])('reports transport failures explicitly', async (error) => {
     fetchMock.mockRejectedValue(error);
-    expect(await service.generate('project-1', 'goal', 'Read')).toBeNull();
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toBeNull();
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(warnMock).toHaveBeenCalled();
   });
 
   it('rejects HTTP errors instead of parsing them as success', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 503 });
-    expect(await service.generate('project-1', 'goal', 'Read')).toBeNull();
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toBeNull();
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it('does not call AI when project or configuration is missing', async () => {
-    expect(await service.generate(null, 'goal', 'Read')).toBeNull();
+    expect(await service.generateForNewGoal(null, 'goal', 'Read')).toBeNull();
     prisma.project.findUnique.mockResolvedValue(null);
-    expect(await service.generate('missing', 'goal', 'Read')).toBeNull();
+    expect(
+      await service.generateForNewGoal('missing', 'goal', 'Read'),
+    ).toBeNull();
     prisma.project.findUnique.mockResolvedValue({ projectName: 'Books' });
     appConfig.aiServiceUrl = '';
-    expect(await service.generate('project-1', 'goal', 'Read')).toBeNull();
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -301,7 +320,7 @@ describe('SMART AI adapter', () => {
     prisma.description.findUnique.mockResolvedValue({
       body: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
     });
-    await service.generate('project-1', 'goal', 'Read');
+    await service.generateForNewGoal('project-1', 'goal', 'Read');
     const request = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(request.records.length).toBeGreaterThan(1);
     expect(
@@ -325,16 +344,18 @@ describe('SMART AI adapter', () => {
         },
       ],
     });
-    expect(await service.generate('project-1', 'goal', 'Read')).toBeNull();
+    expect(
+      await service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(warnMock).toHaveBeenCalled();
   });
 
   it('propagates database context failures', async () => {
     prisma.goal.findMany.mockRejectedValue(new Error('Database unavailable'));
-    await expect(service.generate('project-1', 'goal', 'Read')).rejects.toThrow(
-      'Database unavailable',
-    );
+    await expect(
+      service.generateForNewGoal('project-1', 'goal', 'Read'),
+    ).rejects.toThrow('Database unavailable');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

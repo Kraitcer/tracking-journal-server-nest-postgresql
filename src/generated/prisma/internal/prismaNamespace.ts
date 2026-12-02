@@ -406,6 +406,8 @@ export const ModelName = {
   Fetus: 'Fetus',
   Description: 'Description',
   Goal: 'Goal',
+  SmartOutbox: 'SmartOutbox',
+  SmartServey: 'SmartServey',
   Task: 'Task',
   SubTask: 'SubTask',
   WeekInReviewPage: 'WeekInReviewPage',
@@ -426,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "journal" | "habit" | "morningPage" | "eveningPage" | "project" | "fetus" | "description" | "goal" | "task" | "subTask" | "weekInReviewPage" | "planningNextWeekPage" | "freeDay"
+    modelProps: "user" | "journal" | "habit" | "morningPage" | "eveningPage" | "project" | "fetus" | "description" | "goal" | "smartOutbox" | "smartServey" | "task" | "subTask" | "weekInReviewPage" | "planningNextWeekPage" | "freeDay"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1096,6 +1098,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SmartOutbox: {
+      payload: Prisma.$SmartOutboxPayload<ExtArgs>
+      fields: Prisma.SmartOutboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SmartOutboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SmartOutboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>
+        }
+        findFirst: {
+          args: Prisma.SmartOutboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SmartOutboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>
+        }
+        findMany: {
+          args: Prisma.SmartOutboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>[]
+        }
+        create: {
+          args: Prisma.SmartOutboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>
+        }
+        createMany: {
+          args: Prisma.SmartOutboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SmartOutboxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>[]
+        }
+        delete: {
+          args: Prisma.SmartOutboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>
+        }
+        update: {
+          args: Prisma.SmartOutboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.SmartOutboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SmartOutboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SmartOutboxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>[]
+        }
+        upsert: {
+          args: Prisma.SmartOutboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartOutboxPayload>
+        }
+        aggregate: {
+          args: Prisma.SmartOutboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSmartOutbox>
+        }
+        groupBy: {
+          args: Prisma.SmartOutboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmartOutboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SmartOutboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmartOutboxCountAggregateOutputType> | number
+        }
+      }
+    }
+    SmartServey: {
+      payload: Prisma.$SmartServeyPayload<ExtArgs>
+      fields: Prisma.SmartServeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SmartServeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SmartServeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>
+        }
+        findFirst: {
+          args: Prisma.SmartServeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SmartServeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>
+        }
+        findMany: {
+          args: Prisma.SmartServeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>[]
+        }
+        create: {
+          args: Prisma.SmartServeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>
+        }
+        createMany: {
+          args: Prisma.SmartServeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SmartServeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>[]
+        }
+        delete: {
+          args: Prisma.SmartServeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>
+        }
+        update: {
+          args: Prisma.SmartServeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.SmartServeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SmartServeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SmartServeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.SmartServeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmartServeyPayload>
+        }
+        aggregate: {
+          args: Prisma.SmartServeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSmartServey>
+        }
+        groupBy: {
+          args: Prisma.SmartServeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmartServeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SmartServeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmartServeyCountAggregateOutputType> | number
+        }
+      }
+    }
     Task: {
       payload: Prisma.$TaskPayload<ExtArgs>
       fields: Prisma.TaskFieldRefs
@@ -1638,10 +1788,48 @@ export const GoalScalarFieldEnum = {
   creationDate: 'creationDate',
   timeSpent: 'timeSpent',
   dueDate: 'dueDate',
-  smart: 'smart'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  smartStatus: 'smartStatus',
+  smartJobId: 'smartJobId',
+  smartStartedAt: 'smartStartedAt',
+  smartError: 'smartError',
+  smartContentVersion: 'smartContentVersion'
 } as const
 
 export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
+
+
+export const SmartOutboxScalarFieldEnum = {
+  id: 'id',
+  goalId: 'goalId',
+  jobId: 'jobId',
+  attempt: 'attempt',
+  destination: 'destination',
+  availableAt: 'availableAt',
+  sentAt: 'sentAt',
+  leaseId: 'leaseId',
+  leaseUntil: 'leaseUntil',
+  createdAt: 'createdAt'
+} as const
+
+export type SmartOutboxScalarFieldEnum = (typeof SmartOutboxScalarFieldEnum)[keyof typeof SmartOutboxScalarFieldEnum]
+
+
+export const SmartServeyScalarFieldEnum = {
+  id: 'id',
+  goal_id: 'goal_id',
+  createdAt: 'createdAt',
+  sourceVersion: 'sourceVersion',
+  specific: 'specific',
+  measurable: 'measurable',
+  actionable: 'actionable',
+  reasonable: 'reasonable',
+  timeBound: 'timeBound',
+  legacy: 'legacy'
+} as const
+
+export type SmartServeyScalarFieldEnum = (typeof SmartServeyScalarFieldEnum)[keyof typeof SmartServeyScalarFieldEnum]
 
 
 export const TaskScalarFieldEnum = {
@@ -2006,6 +2194,8 @@ export type GlobalOmitConfig = {
   fetus?: Prisma.FetusOmit
   description?: Prisma.DescriptionOmit
   goal?: Prisma.GoalOmit
+  smartOutbox?: Prisma.SmartOutboxOmit
+  smartServey?: Prisma.SmartServeyOmit
   task?: Prisma.TaskOmit
   subTask?: Prisma.SubTaskOmit
   weekInReviewPage?: Prisma.WeekInReviewPageOmit
