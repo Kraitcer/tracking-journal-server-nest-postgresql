@@ -269,7 +269,7 @@ export const TaskScalarFieldEnum = {
   project_id: 'project_id',
   description: 'description',
   isEditing: 'isEditing',
-  completed: 'completed'
+  status: 'status'
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
@@ -283,7 +283,7 @@ export const SubTaskScalarFieldEnum = {
   project_id: 'project_id',
   description: 'description',
   padMode: 'padMode',
-  completed: 'completed'
+  status: 'status'
 } as const
 
 export type SubTaskScalarFieldEnum = (typeof SubTaskScalarFieldEnum)[keyof typeof SubTaskScalarFieldEnum]

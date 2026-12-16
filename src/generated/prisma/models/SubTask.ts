@@ -32,7 +32,7 @@ export type SubTaskMinAggregateOutputType = {
   project_id: string | null
   description: string | null
   padMode: string | null
-  completed: boolean | null
+  status: $Enums.TaskStatus | null
 }
 
 export type SubTaskMaxAggregateOutputType = {
@@ -43,7 +43,7 @@ export type SubTaskMaxAggregateOutputType = {
   project_id: string | null
   description: string | null
   padMode: string | null
-  completed: boolean | null
+  status: $Enums.TaskStatus | null
 }
 
 export type SubTaskCountAggregateOutputType = {
@@ -54,7 +54,7 @@ export type SubTaskCountAggregateOutputType = {
   project_id: number
   description: number
   padMode: number
-  completed: number
+  status: number
   _all: number
 }
 
@@ -67,7 +67,7 @@ export type SubTaskMinAggregateInputType = {
   project_id?: true
   description?: true
   padMode?: true
-  completed?: true
+  status?: true
 }
 
 export type SubTaskMaxAggregateInputType = {
@@ -78,7 +78,7 @@ export type SubTaskMaxAggregateInputType = {
   project_id?: true
   description?: true
   padMode?: true
-  completed?: true
+  status?: true
 }
 
 export type SubTaskCountAggregateInputType = {
@@ -89,7 +89,7 @@ export type SubTaskCountAggregateInputType = {
   project_id?: true
   description?: true
   padMode?: true
-  completed?: true
+  status?: true
   _all?: true
 }
 
@@ -173,7 +173,7 @@ export type SubTaskGroupByOutputType = {
   project_id: string | null
   description: string
   padMode: string
-  completed: boolean
+  status: $Enums.TaskStatus
   _count: SubTaskCountAggregateOutputType | null
   _min: SubTaskMinAggregateOutputType | null
   _max: SubTaskMaxAggregateOutputType | null
@@ -205,7 +205,7 @@ export type SubTaskWhereInput = {
   project_id?: Prisma.StringNullableFilter<"SubTask"> | string | null
   description?: Prisma.StringFilter<"SubTask"> | string
   padMode?: Prisma.StringFilter<"SubTask"> | string
-  completed?: Prisma.BoolFilter<"SubTask"> | boolean
+  status?: Prisma.EnumTaskStatusFilter<"SubTask"> | $Enums.TaskStatus
 }
 
 export type SubTaskOrderByWithRelationInput = {
@@ -216,7 +216,7 @@ export type SubTaskOrderByWithRelationInput = {
   project_id?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   padMode?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type SubTaskWhereUniqueInput = Prisma.AtLeast<{
@@ -230,7 +230,7 @@ export type SubTaskWhereUniqueInput = Prisma.AtLeast<{
   project_id?: Prisma.StringNullableFilter<"SubTask"> | string | null
   description?: Prisma.StringFilter<"SubTask"> | string
   padMode?: Prisma.StringFilter<"SubTask"> | string
-  completed?: Prisma.BoolFilter<"SubTask"> | boolean
+  status?: Prisma.EnumTaskStatusFilter<"SubTask"> | $Enums.TaskStatus
 }, "id">
 
 export type SubTaskOrderByWithAggregationInput = {
@@ -241,7 +241,7 @@ export type SubTaskOrderByWithAggregationInput = {
   project_id?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   padMode?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.SubTaskCountOrderByAggregateInput
   _max?: Prisma.SubTaskMaxOrderByAggregateInput
   _min?: Prisma.SubTaskMinOrderByAggregateInput
@@ -258,7 +258,7 @@ export type SubTaskScalarWhereWithAggregatesInput = {
   project_id?: Prisma.StringNullableWithAggregatesFilter<"SubTask"> | string | null
   description?: Prisma.StringWithAggregatesFilter<"SubTask"> | string
   padMode?: Prisma.StringWithAggregatesFilter<"SubTask"> | string
-  completed?: Prisma.BoolWithAggregatesFilter<"SubTask"> | boolean
+  status?: Prisma.EnumTaskStatusWithAggregatesFilter<"SubTask"> | $Enums.TaskStatus
 }
 
 export type SubTaskCreateInput = {
@@ -269,7 +269,7 @@ export type SubTaskCreateInput = {
   project_id?: string | null
   description?: string
   padMode?: string
-  completed?: boolean
+  status?: $Enums.TaskStatus
 }
 
 export type SubTaskUncheckedCreateInput = {
@@ -280,7 +280,7 @@ export type SubTaskUncheckedCreateInput = {
   project_id?: string | null
   description?: string
   padMode?: string
-  completed?: boolean
+  status?: $Enums.TaskStatus
 }
 
 export type SubTaskUpdateInput = {
@@ -291,7 +291,7 @@ export type SubTaskUpdateInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   padMode?: Prisma.StringFieldUpdateOperationsInput | string
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type SubTaskUncheckedUpdateInput = {
@@ -302,7 +302,7 @@ export type SubTaskUncheckedUpdateInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   padMode?: Prisma.StringFieldUpdateOperationsInput | string
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type SubTaskCreateManyInput = {
@@ -313,7 +313,7 @@ export type SubTaskCreateManyInput = {
   project_id?: string | null
   description?: string
   padMode?: string
-  completed?: boolean
+  status?: $Enums.TaskStatus
 }
 
 export type SubTaskUpdateManyMutationInput = {
@@ -324,7 +324,7 @@ export type SubTaskUpdateManyMutationInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   padMode?: Prisma.StringFieldUpdateOperationsInput | string
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type SubTaskUncheckedUpdateManyInput = {
@@ -335,7 +335,7 @@ export type SubTaskUncheckedUpdateManyInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   padMode?: Prisma.StringFieldUpdateOperationsInput | string
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type SubTaskCountOrderByAggregateInput = {
@@ -346,7 +346,7 @@ export type SubTaskCountOrderByAggregateInput = {
   project_id?: Prisma.SortOrder
   description?: Prisma.SortOrder
   padMode?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type SubTaskMaxOrderByAggregateInput = {
@@ -357,7 +357,7 @@ export type SubTaskMaxOrderByAggregateInput = {
   project_id?: Prisma.SortOrder
   description?: Prisma.SortOrder
   padMode?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type SubTaskMinOrderByAggregateInput = {
@@ -368,7 +368,7 @@ export type SubTaskMinOrderByAggregateInput = {
   project_id?: Prisma.SortOrder
   description?: Prisma.SortOrder
   padMode?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 
@@ -381,7 +381,7 @@ export type SubTaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   project_id?: boolean
   description?: boolean
   padMode?: boolean
-  completed?: boolean
+  status?: boolean
 }, ExtArgs["result"]["subTask"]>
 
 export type SubTaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -392,7 +392,7 @@ export type SubTaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   project_id?: boolean
   description?: boolean
   padMode?: boolean
-  completed?: boolean
+  status?: boolean
 }, ExtArgs["result"]["subTask"]>
 
 export type SubTaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -403,7 +403,7 @@ export type SubTaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   project_id?: boolean
   description?: boolean
   padMode?: boolean
-  completed?: boolean
+  status?: boolean
 }, ExtArgs["result"]["subTask"]>
 
 export type SubTaskSelectScalar = {
@@ -414,10 +414,10 @@ export type SubTaskSelectScalar = {
   project_id?: boolean
   description?: boolean
   padMode?: boolean
-  completed?: boolean
+  status?: boolean
 }
 
-export type SubTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subTaskName" | "goal_id" | "task_id" | "project_id" | "description" | "padMode" | "completed", ExtArgs["result"]["subTask"]>
+export type SubTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subTaskName" | "goal_id" | "task_id" | "project_id" | "description" | "padMode" | "status", ExtArgs["result"]["subTask"]>
 
 export type $SubTaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SubTask"
@@ -430,7 +430,7 @@ export type $SubTaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     project_id: string | null
     description: string
     padMode: string
-    completed: boolean
+    status: $Enums.TaskStatus
   }, ExtArgs["result"]["subTask"]>
   composites: {}
 }
@@ -861,7 +861,7 @@ export interface SubTaskFieldRefs {
   readonly project_id: Prisma.FieldRef<"SubTask", 'String'>
   readonly description: Prisma.FieldRef<"SubTask", 'String'>
   readonly padMode: Prisma.FieldRef<"SubTask", 'String'>
-  readonly completed: Prisma.FieldRef<"SubTask", 'Boolean'>
+  readonly status: Prisma.FieldRef<"SubTask", 'TaskStatus'>
 }
     
 

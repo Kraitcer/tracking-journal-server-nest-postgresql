@@ -7,6 +7,12 @@ datasource db {
   provider = "postgresql"
 }
 
+enum TaskStatus {
+  inProgress
+  onHold
+  competed
+}
+
 model User {
   id           String  @id @default(cuid())
   email        String  @unique
@@ -198,7 +204,7 @@ model Task {
   project_id  String?
   description String  @default("")
   isEditing   Boolean @default(false)
-  completed   Boolean @default(false)
+  status      TaskStatus @default(inProgress)
 
   @@index([goal_id])
   @@index([project_id])
@@ -213,7 +219,7 @@ model SubTask {
   project_id  String?
   description String  @default("")
   padMode     String  @default("main")
-  completed   Boolean @default(false)
+  status      TaskStatus @default(inProgress)
 
   @@index([goal_id])
   @@index([task_id])

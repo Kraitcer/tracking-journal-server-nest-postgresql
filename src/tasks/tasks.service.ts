@@ -9,7 +9,7 @@ const EDITABLE_FIELDS = [
   'project_id',
   'description',
   'isEditing',
-  'completed',
+  'status',
 ];
 
 function toResponse(doc: Body) {
@@ -20,7 +20,7 @@ function toResponse(doc: Body) {
     project_id: doc.project_id,
     description: doc.description || '',
     isEditing: Boolean(doc.isEditing),
-    completed: Boolean(doc.completed),
+    status: doc.status,
   };
 }
 
@@ -43,7 +43,7 @@ export class TasksService {
       project_id: body.project_id,
       description: body.description,
       isEditing: body.isEditing,
-      completed: body.completed,
+      status: body.status,
     };
     joiValidate(taskJoiSchema, payload);
 
@@ -51,7 +51,6 @@ export class TasksService {
       data: {
         ...payload,
         isEditing: Boolean(payload.isEditing),
-        completed: Boolean(payload.completed),
       },
     });
     return toResponse(task);

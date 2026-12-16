@@ -45,8 +45,8 @@ describe('SmartServeyService', () => {
     prisma.goal.updateMany.mockResolvedValue({ count: 1 });
     prisma.project.findUnique.mockResolvedValue({ projectName: 'Books' });
     prisma.project.findFirst.mockResolvedValue({ id: 'project-1' });
-    prisma.task.findMany.mockResolvedValue([{ id: 'task-1', taskName: 'Choose', completed: false }]);
-    prisma.subTask.findMany.mockResolvedValue([{ id: 'sub-1', task_id: 'task-1', subTaskName: 'List', completed: false }]);
+    prisma.task.findMany.mockResolvedValue([{ id: 'task-1', taskName: 'Choose', status: 'onHold' }]);
+    prisma.subTask.findMany.mockResolvedValue([{ id: 'sub-1', task_id: 'task-1', subTaskName: 'List', status: 'competed' }]);
     prisma.description.findMany.mockResolvedValue([
       { entity: 'goal', entity_id: 'goal-1', body: [{ content: [{ text: 'Learn literature' }] }] },
     ]);
@@ -79,7 +79,7 @@ describe('SmartServeyService', () => {
     expect(JSON.parse(request.records[0].text)).toMatchObject({
       goal: { name: 'Read', description: 'Learn literature', dueDate: '2026-12-01' },
       otherGoals: [{ goalName: 'Other' }],
-      tasks: [{ name: 'Choose', subTasks: [{ name: 'List' }] }],
+      tasks: [{ name: 'Choose', completed: false, subTasks: [{ name: 'List', completed: true }] }],
     });
     expect(prisma.smartServey.create).toHaveBeenCalledWith({
       data: { goal_id: 'goal-1', sourceVersion: 'version-1', ...initialCriteria() },

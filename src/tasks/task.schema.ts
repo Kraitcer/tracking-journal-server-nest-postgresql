@@ -9,5 +9,5 @@ export const taskJoiSchema = Joi.object({
   project_id: Joi.string().allow(''),
   description: Joi.string().allow(''),
   isEditing: Joi.boolean(),
-  completed: Joi.boolean(),
+  status: Joi.string().valid('inProgress', 'onHold', 'competed'),
 });

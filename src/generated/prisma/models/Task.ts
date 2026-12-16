@@ -31,7 +31,7 @@ export type TaskMinAggregateOutputType = {
   project_id: string | null
   description: string | null
   isEditing: boolean | null
-  completed: boolean | null
+  status: $Enums.TaskStatus | null
 }
 
 export type TaskMaxAggregateOutputType = {
@@ -41,7 +41,7 @@ export type TaskMaxAggregateOutputType = {
   project_id: string | null
   description: string | null
   isEditing: boolean | null
-  completed: boolean | null
+  status: $Enums.TaskStatus | null
 }
 
 export type TaskCountAggregateOutputType = {
@@ -51,7 +51,7 @@ export type TaskCountAggregateOutputType = {
   project_id: number
   description: number
   isEditing: number
-  completed: number
+  status: number
   _all: number
 }
 
@@ -63,7 +63,7 @@ export type TaskMinAggregateInputType = {
   project_id?: true
   description?: true
   isEditing?: true
-  completed?: true
+  status?: true
 }
 
 export type TaskMaxAggregateInputType = {
@@ -73,7 +73,7 @@ export type TaskMaxAggregateInputType = {
   project_id?: true
   description?: true
   isEditing?: true
-  completed?: true
+  status?: true
 }
 
 export type TaskCountAggregateInputType = {
@@ -83,7 +83,7 @@ export type TaskCountAggregateInputType = {
   project_id?: true
   description?: true
   isEditing?: true
-  completed?: true
+  status?: true
   _all?: true
 }
 
@@ -166,7 +166,7 @@ export type TaskGroupByOutputType = {
   project_id: string | null
   description: string
   isEditing: boolean
-  completed: boolean
+  status: $Enums.TaskStatus
   _count: TaskCountAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
@@ -197,7 +197,7 @@ export type TaskWhereInput = {
   project_id?: Prisma.StringNullableFilter<"Task"> | string | null
   description?: Prisma.StringFilter<"Task"> | string
   isEditing?: Prisma.BoolFilter<"Task"> | boolean
-  completed?: Prisma.BoolFilter<"Task"> | boolean
+  status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -207,7 +207,7 @@ export type TaskOrderByWithRelationInput = {
   project_id?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -220,7 +220,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   project_id?: Prisma.StringNullableFilter<"Task"> | string | null
   description?: Prisma.StringFilter<"Task"> | string
   isEditing?: Prisma.BoolFilter<"Task"> | boolean
-  completed?: Prisma.BoolFilter<"Task"> | boolean
+  status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
 }, "id">
 
 export type TaskOrderByWithAggregationInput = {
@@ -230,7 +230,7 @@ export type TaskOrderByWithAggregationInput = {
   project_id?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
   _min?: Prisma.TaskMinOrderByAggregateInput
@@ -246,7 +246,7 @@ export type TaskScalarWhereWithAggregatesInput = {
   project_id?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   description?: Prisma.StringWithAggregatesFilter<"Task"> | string
   isEditing?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
-  completed?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
+  status?: Prisma.EnumTaskStatusWithAggregatesFilter<"Task"> | $Enums.TaskStatus
 }
 
 export type TaskCreateInput = {
@@ -256,7 +256,7 @@ export type TaskCreateInput = {
   project_id?: string | null
   description?: string
   isEditing?: boolean
-  completed?: boolean
+  status?: $Enums.TaskStatus
 }
 
 export type TaskUncheckedCreateInput = {
@@ -266,7 +266,7 @@ export type TaskUncheckedCreateInput = {
   project_id?: string | null
   description?: string
   isEditing?: boolean
-  completed?: boolean
+  status?: $Enums.TaskStatus
 }
 
 export type TaskUpdateInput = {
@@ -276,7 +276,7 @@ export type TaskUpdateInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -286,7 +286,7 @@ export type TaskUncheckedUpdateInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type TaskCreateManyInput = {
@@ -296,7 +296,7 @@ export type TaskCreateManyInput = {
   project_id?: string | null
   description?: string
   isEditing?: boolean
-  completed?: boolean
+  status?: $Enums.TaskStatus
 }
 
 export type TaskUpdateManyMutationInput = {
@@ -306,7 +306,7 @@ export type TaskUpdateManyMutationInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type TaskUncheckedUpdateManyInput = {
@@ -316,7 +316,7 @@ export type TaskUncheckedUpdateManyInput = {
   project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  completed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
 }
 
 export type TaskCountOrderByAggregateInput = {
@@ -326,7 +326,7 @@ export type TaskCountOrderByAggregateInput = {
   project_id?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type TaskMaxOrderByAggregateInput = {
@@ -336,7 +336,7 @@ export type TaskMaxOrderByAggregateInput = {
   project_id?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type TaskMinOrderByAggregateInput = {
@@ -346,7 +346,11 @@ export type TaskMinOrderByAggregateInput = {
   project_id?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
-  completed?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+}
+
+export type EnumTaskStatusFieldUpdateOperationsInput = {
+  set?: $Enums.TaskStatus
 }
 
 
@@ -358,7 +362,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   project_id?: boolean
   description?: boolean
   isEditing?: boolean
-  completed?: boolean
+  status?: boolean
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -368,7 +372,7 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   project_id?: boolean
   description?: boolean
   isEditing?: boolean
-  completed?: boolean
+  status?: boolean
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -378,7 +382,7 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   project_id?: boolean
   description?: boolean
   isEditing?: boolean
-  completed?: boolean
+  status?: boolean
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectScalar = {
@@ -388,10 +392,10 @@ export type TaskSelectScalar = {
   project_id?: boolean
   description?: boolean
   isEditing?: boolean
-  completed?: boolean
+  status?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "taskName" | "goal_id" | "project_id" | "description" | "isEditing" | "completed", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "taskName" | "goal_id" | "project_id" | "description" | "isEditing" | "status", ExtArgs["result"]["task"]>
 
 export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Task"
@@ -403,7 +407,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     project_id: string | null
     description: string
     isEditing: boolean
-    completed: boolean
+    status: $Enums.TaskStatus
   }, ExtArgs["result"]["task"]>
   composites: {}
 }
@@ -833,7 +837,7 @@ export interface TaskFieldRefs {
   readonly project_id: Prisma.FieldRef<"Task", 'String'>
   readonly description: Prisma.FieldRef<"Task", 'String'>
   readonly isEditing: Prisma.FieldRef<"Task", 'Boolean'>
-  readonly completed: Prisma.FieldRef<"Task", 'Boolean'>
+  readonly status: Prisma.FieldRef<"Task", 'TaskStatus'>
 }
     
 

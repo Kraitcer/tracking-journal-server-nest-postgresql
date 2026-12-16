@@ -9,5 +9,5 @@ export const subTaskJoiSchema = Joi.object({
   padMode: Joi.string().allow(''),
   project_id: Joi.string().allow(''),
   description: Joi.string().allow(''),
-  completed: Joi.boolean(),
+  status: Joi.string().valid('inProgress', 'onHold', 'competed'),
 });

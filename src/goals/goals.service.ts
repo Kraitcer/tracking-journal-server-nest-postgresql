@@ -106,12 +106,12 @@ export class GoalsService {
     const [subTaskCounts, taskCounts] = await Promise.all([
       this.prisma.subTask.groupBy({
         by: ['goal_id'],
-        where: { goal_id: { in: goalIds }, completed: false },
+        where: { goal_id: { in: goalIds }, status: { not: 'competed' } },
         _count: { _all: true },
       }),
       this.prisma.task.groupBy({
         by: ['goal_id'],
-        where: { goal_id: { in: goalIds }, completed: false },
+        where: { goal_id: { in: goalIds }, status: { not: 'competed' } },
         _count: { _all: true },
       }),
     ]);

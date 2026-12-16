@@ -249,14 +249,14 @@ export class SmartServeyService {
         otherGoals: goals,
         tasks: tasks.map((task) => ({
           name: task.taskName,
-          completed: task.completed,
+          completed: task.status === 'competed',
           description: description('task', task.id, task.description),
           subTasks: subTasks.filter((sub) => sub.task_id === task.id).map((sub) => ({
-            name: sub.subTaskName, completed: sub.completed, description: description('subTask', sub.id, sub.description),
+            name: sub.subTaskName, completed: sub.status === 'competed', description: description('subTask', sub.id, sub.description),
           })),
         })),
         unlinkedSubTasks: subTasks.filter((sub) => !tasks.some((task) => task.id === sub.task_id))
-          .map((sub) => ({ name: sub.subTaskName, completed: sub.completed, description: description('subTask', sub.id, sub.description) })),
+          .map((sub) => ({ name: sub.subTaskName, completed: sub.status === 'competed', description: description('subTask', sub.id, sub.description) })),
       });
       const criteria = await this.generate(goalId, project.projectName, context);
       await this.prisma.$transaction(async (tx) => {

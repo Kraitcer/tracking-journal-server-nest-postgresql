@@ -54,6 +54,15 @@ For manual local Google sign-in, set `GOOGLE_CLIENT_ID=your-google-web-client-id
 
 The schema is in `prisma/schema.prisma`; the datasource URL for Prisma CLI is in `prisma.config.ts`, and the Nest runtime connects through Prisma's PostgreSQL driver adapter. Flexible journal/page payloads use PostgreSQL `JSONB` fields. Existing MongoDB records are not imported by these schema migrations and need a separate data-transfer step if they must be retained.
 
+## Task statuses
+
+Tasks and subtasks use one `status` field: `inProgress` (default), `onHold`, or
+`competed`. The migration converts existing `completed` values to `competed`
+or `inProgress`. Apply migrations before deploying the updated API and client.
+Held items remain visible by default; completed items are hidden. Copying a
+task list includes only in-progress items and excludes children of held or
+completed tasks.
+
 ## Goal SMART survey
 
 SMART assessments are stored separately in `smartServeys`, with one or more

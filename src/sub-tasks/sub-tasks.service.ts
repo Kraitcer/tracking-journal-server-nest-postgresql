@@ -23,10 +23,9 @@ export class SubTasksService {
         goal_id: true,
         project_id: true,
         description: true,
-        completed: true,
+        status: true,
       },
     });
-    if (!subTasks.length) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
     return subTasks.map(({ id, ...task }) => ({
       id,
       ...task,
@@ -44,6 +43,7 @@ export class SubTasksService {
         goal_id: body.goal_id,
         project_id: body.project_id,
         description: body.description,
+        status: body.status,
       },
     });
   }
@@ -58,7 +58,7 @@ export class SubTasksService {
         goal_id: body.goal_id,
         project_id: body.project_id,
         description: body.description,
-        completed: body.completed,
+        status: body.status,
       },
     });
     if (!subTask.count) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);

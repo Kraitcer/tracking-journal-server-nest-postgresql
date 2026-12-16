@@ -121,5 +121,11 @@ describe('GoalsService SMART integration', () => {
     prisma.project.findMany.mockResolvedValue([{ id: 'project-1' }]);
     expect(await service.findByProject('project-1')).toMatchObject([{ id: 'goal-1', tasks: 0 }]);
     expect(await service.findByUser('user-1')).toMatchObject([{ id: 'goal-1', tasks: 0 }]);
+    expect(prisma.task.groupBy).toHaveBeenCalledWith(expect.objectContaining({
+      where: { goal_id: { in: ['goal-1'] }, status: { not: 'competed' } },
+    }));
+    expect(prisma.subTask.groupBy).toHaveBeenCalledWith(expect.objectContaining({
+      where: { goal_id: { in: ['goal-1'] }, status: { not: 'competed' } },
+    }));
   });
 });
