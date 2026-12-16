@@ -205,8 +205,9 @@ model Task {
   description String  @default("")
   isEditing   Boolean @default(false)
   status      TaskStatus @default(inProgress)
+  priority    Int @default(0)
 
-  @@index([goal_id])
+  @@index([goal_id, priority])
   @@index([project_id])
   @@map("tasks")
 }
@@ -220,9 +221,10 @@ model SubTask {
   description String  @default("")
   padMode     String  @default("main")
   status      TaskStatus @default(inProgress)
+  priority    Int @default(0)
 
   @@index([goal_id])
-  @@index([task_id])
+  @@index([task_id, priority])
   @@index([project_id])
   @@map("subTasks")
 }

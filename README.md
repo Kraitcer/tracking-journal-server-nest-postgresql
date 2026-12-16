@@ -63,6 +63,10 @@ Held items remain visible by default; completed items are hidden. Copying a
 task list includes only in-progress items and excludes children of held or
 completed tasks.
 
+Task and subtask order is stored as `priority`: new records are inserted first,
+and task drag-and-drop persists the full order, including hidden tasks. Existing
+records did not have a persisted order; the migration initializes it by ID.
+
 ## Goal SMART survey
 
 SMART assessments are stored separately in `smartServeys`, with one or more

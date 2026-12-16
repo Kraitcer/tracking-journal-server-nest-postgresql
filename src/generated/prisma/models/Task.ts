@@ -20,8 +20,18 @@ export type TaskModel = runtime.Types.Result.DefaultSelection<Prisma.$TaskPayloa
 
 export type AggregateTask = {
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
+}
+
+export type TaskAvgAggregateOutputType = {
+  priority: number | null
+}
+
+export type TaskSumAggregateOutputType = {
+  priority: number | null
 }
 
 export type TaskMinAggregateOutputType = {
@@ -32,6 +42,7 @@ export type TaskMinAggregateOutputType = {
   description: string | null
   isEditing: boolean | null
   status: $Enums.TaskStatus | null
+  priority: number | null
 }
 
 export type TaskMaxAggregateOutputType = {
@@ -42,6 +53,7 @@ export type TaskMaxAggregateOutputType = {
   description: string | null
   isEditing: boolean | null
   status: $Enums.TaskStatus | null
+  priority: number | null
 }
 
 export type TaskCountAggregateOutputType = {
@@ -52,9 +64,18 @@ export type TaskCountAggregateOutputType = {
   description: number
   isEditing: number
   status: number
+  priority: number
   _all: number
 }
 
+
+export type TaskAvgAggregateInputType = {
+  priority?: true
+}
+
+export type TaskSumAggregateInputType = {
+  priority?: true
+}
 
 export type TaskMinAggregateInputType = {
   id?: true
@@ -64,6 +85,7 @@ export type TaskMinAggregateInputType = {
   description?: true
   isEditing?: true
   status?: true
+  priority?: true
 }
 
 export type TaskMaxAggregateInputType = {
@@ -74,6 +96,7 @@ export type TaskMaxAggregateInputType = {
   description?: true
   isEditing?: true
   status?: true
+  priority?: true
 }
 
 export type TaskCountAggregateInputType = {
@@ -84,6 +107,7 @@ export type TaskCountAggregateInputType = {
   description?: true
   isEditing?: true
   status?: true
+  priority?: true
   _all?: true
 }
 
@@ -125,6 +149,18 @@ export type TaskAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: TaskAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: TaskSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: TaskMinAggregateInputType
@@ -155,6 +191,8 @@ export type TaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: TaskCountAggregateInputType | true
+  _avg?: TaskAvgAggregateInputType
+  _sum?: TaskSumAggregateInputType
   _min?: TaskMinAggregateInputType
   _max?: TaskMaxAggregateInputType
 }
@@ -167,7 +205,10 @@ export type TaskGroupByOutputType = {
   description: string
   isEditing: boolean
   status: $Enums.TaskStatus
+  priority: number
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
 }
@@ -198,6 +239,7 @@ export type TaskWhereInput = {
   description?: Prisma.StringFilter<"Task"> | string
   isEditing?: Prisma.BoolFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.IntFilter<"Task"> | number
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -208,6 +250,7 @@ export type TaskOrderByWithRelationInput = {
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -221,6 +264,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringFilter<"Task"> | string
   isEditing?: Prisma.BoolFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.IntFilter<"Task"> | number
 }, "id">
 
 export type TaskOrderByWithAggregationInput = {
@@ -231,9 +275,12 @@ export type TaskOrderByWithAggregationInput = {
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
+  _avg?: Prisma.TaskAvgOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
   _min?: Prisma.TaskMinOrderByAggregateInput
+  _sum?: Prisma.TaskSumOrderByAggregateInput
 }
 
 export type TaskScalarWhereWithAggregatesInput = {
@@ -247,6 +294,7 @@ export type TaskScalarWhereWithAggregatesInput = {
   description?: Prisma.StringWithAggregatesFilter<"Task"> | string
   isEditing?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
   status?: Prisma.EnumTaskStatusWithAggregatesFilter<"Task"> | $Enums.TaskStatus
+  priority?: Prisma.IntWithAggregatesFilter<"Task"> | number
 }
 
 export type TaskCreateInput = {
@@ -257,6 +305,7 @@ export type TaskCreateInput = {
   description?: string
   isEditing?: boolean
   status?: $Enums.TaskStatus
+  priority?: number
 }
 
 export type TaskUncheckedCreateInput = {
@@ -267,6 +316,7 @@ export type TaskUncheckedCreateInput = {
   description?: string
   isEditing?: boolean
   status?: $Enums.TaskStatus
+  priority?: number
 }
 
 export type TaskUpdateInput = {
@@ -277,6 +327,7 @@ export type TaskUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -287,6 +338,7 @@ export type TaskUncheckedUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type TaskCreateManyInput = {
@@ -297,6 +349,7 @@ export type TaskCreateManyInput = {
   description?: string
   isEditing?: boolean
   status?: $Enums.TaskStatus
+  priority?: number
 }
 
 export type TaskUpdateManyMutationInput = {
@@ -307,6 +360,7 @@ export type TaskUpdateManyMutationInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type TaskUncheckedUpdateManyInput = {
@@ -317,6 +371,7 @@ export type TaskUncheckedUpdateManyInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   isEditing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type TaskCountOrderByAggregateInput = {
@@ -327,6 +382,11 @@ export type TaskCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+}
+
+export type TaskAvgOrderByAggregateInput = {
+  priority?: Prisma.SortOrder
 }
 
 export type TaskMaxOrderByAggregateInput = {
@@ -337,6 +397,7 @@ export type TaskMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
 }
 
 export type TaskMinOrderByAggregateInput = {
@@ -347,6 +408,11 @@ export type TaskMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   isEditing?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+}
+
+export type TaskSumOrderByAggregateInput = {
+  priority?: Prisma.SortOrder
 }
 
 export type EnumTaskStatusFieldUpdateOperationsInput = {
@@ -363,6 +429,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   isEditing?: boolean
   status?: boolean
+  priority?: boolean
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -373,6 +440,7 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   isEditing?: boolean
   status?: boolean
+  priority?: boolean
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -383,6 +451,7 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   isEditing?: boolean
   status?: boolean
+  priority?: boolean
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectScalar = {
@@ -393,9 +462,10 @@ export type TaskSelectScalar = {
   description?: boolean
   isEditing?: boolean
   status?: boolean
+  priority?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "taskName" | "goal_id" | "project_id" | "description" | "isEditing" | "status", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "taskName" | "goal_id" | "project_id" | "description" | "isEditing" | "status" | "priority", ExtArgs["result"]["task"]>
 
 export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Task"
@@ -408,6 +478,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string
     isEditing: boolean
     status: $Enums.TaskStatus
+    priority: number
   }, ExtArgs["result"]["task"]>
   composites: {}
 }
@@ -838,6 +909,7 @@ export interface TaskFieldRefs {
   readonly description: Prisma.FieldRef<"Task", 'String'>
   readonly isEditing: Prisma.FieldRef<"Task", 'Boolean'>
   readonly status: Prisma.FieldRef<"Task", 'TaskStatus'>
+  readonly priority: Prisma.FieldRef<"Task", 'Int'>
 }
     
 

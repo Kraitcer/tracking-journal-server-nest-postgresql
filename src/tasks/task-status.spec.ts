@@ -7,11 +7,15 @@ describe('task and subtask status', () => {
     const task = { id: 't1', taskName: 'Task', status: 'inProgress' };
     const prisma = {
       task: {
+        aggregate: vi.fn().mockResolvedValue({ _min: { priority: null } }),
         create: vi.fn().mockResolvedValue(task),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         findUnique: vi.fn().mockResolvedValue({ ...task, status: 'onHold' }),
       },
+      $queryRaw: vi.fn(),
+      $transaction: vi.fn(),
     };
+    prisma.$transaction.mockImplementation(async (callback) => callback(prisma));
     const service = new TasksService(prisma as never);
     expect(await service.create({ _id: 't1', taskName: 'Task' })).toMatchObject({ status: 'inProgress' });
     expect(await service.update('t1', { status: 'onHold' })).toMatchObject({ status: 'onHold' });
@@ -26,12 +30,16 @@ describe('task and subtask status', () => {
     const prisma = {
       task: { findMany: vi.fn().mockResolvedValue([{ id: 't1' }]) },
       subTask: {
+        aggregate: vi.fn().mockResolvedValue({ _min: { priority: null } }),
         create: vi.fn().mockResolvedValue({ ...subTask, status: 'inProgress' }),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         findUnique: vi.fn().mockResolvedValue(subTask),
         findMany: vi.fn().mockResolvedValue([subTask]),
       },
+      $queryRaw: vi.fn(),
+      $transaction: vi.fn(),
     };
+    prisma.$transaction.mockImplementation(async (callback) => callback(prisma));
     const service = new SubTasksService(prisma as never);
     expect(await service.create({ _id: 's1', task_id: 't1' })).toMatchObject({ status: 'inProgress' });
     expect(await service.update('s1', { status: 'competed' })).toMatchObject({ status: 'competed' });

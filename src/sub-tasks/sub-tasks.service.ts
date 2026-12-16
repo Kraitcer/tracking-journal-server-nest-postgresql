@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { type Body, httpError, joiValidate } from '../common/http.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { subTaskJoiSchema } from './sub-task.schema.js';
+import { lockTaskOrder } from '../common/task-order.js';
 
 const NOT_FOUND = 'Fucking fuck...';
 
@@ -16,6 +17,7 @@ export class SubTasksService {
     });
     const subTasks = await this.prisma.subTask.findMany({
       where: { task_id: { in: tasks.map((task) => task.id) } },
+      orderBy: [{ priority: 'asc' }, { id: 'asc' }],
       select: {
         id: true,
         subTaskName: true,
@@ -24,6 +26,7 @@ export class SubTasksService {
         project_id: true,
         description: true,
         status: true,
+        priority: true,
       },
     });
     return subTasks.map(({ id, ...task }) => ({
@@ -35,16 +38,25 @@ export class SubTasksService {
 
   create(body: Body) {
     joiValidate(subTaskJoiSchema, body);
-    return this.prisma.subTask.create({
-      data: {
-        id: body._id || body.id,
-        subTaskName: body.subTaskName,
-        task_id: body.task_id,
-        goal_id: body.goal_id,
-        project_id: body.project_id,
-        description: body.description,
-        status: body.status,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const taskId = body.task_id ?? null;
+      await lockTaskOrder(tx, 'subTask', taskId);
+      const { _min } = await tx.subTask.aggregate({
+        where: { task_id: taskId },
+        _min: { priority: true },
+      });
+      return tx.subTask.create({
+        data: {
+          id: body._id || body.id,
+          subTaskName: body.subTaskName,
+          task_id: body.task_id,
+          goal_id: body.goal_id,
+          project_id: body.project_id,
+          description: body.description,
+          status: body.status,
+          priority: (_min.priority ?? 0) - 1,
+        },
+      });
     });
   }
 

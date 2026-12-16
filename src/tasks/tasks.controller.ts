@@ -36,6 +36,11 @@ export class TasksController {
     return this.tasksService.removeByProject(projectId);
   }
 
+  @Put('reorder')
+  reorder(@Body() body: Payload) {
+    return this.tasksService.reorder(body);
+  }
+
   @Put(':id')
   update(@Param('id') id: string, @Body() body: Payload) {
     return this.tasksService.update(id, body);
