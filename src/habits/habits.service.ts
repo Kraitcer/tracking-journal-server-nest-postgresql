@@ -23,12 +23,13 @@ export class HabitsService {
       where: { user_id: userId },
       orderBy: { name: 'asc' },
     });
-    return habits.map(({ id, user_id, name, direction, status }) => ({
+    return habits.map(({ id, user_id, name, direction, status, type }) => ({
       id,
       user_id,
       name,
       direction,
       status,
+      type,
     }));
   }
 
