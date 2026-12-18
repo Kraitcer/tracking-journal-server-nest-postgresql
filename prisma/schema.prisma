@@ -27,6 +27,45 @@ model User {
   @@map("users")
 }
 
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  sortOrder   Int              @default(0)
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  entity      String
+  route       String
+  action      String
+  description String
+  sortOrder   Int              @default(0)
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([entity, route, action])
+  @@index([entity, route])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
 model Journal {
   id            String   @id @default(cuid())
   journal_id    String?
@@ -136,26 +175,26 @@ model Description {
 }
 
 model Goal {
-  id               String  @id @default(cuid())
-  goalName         String?
-  currentProjectID String?
-  description      String?
-  priority         Int     @default(0)
-  status           String?
-  padMode          String  @default("goalsPageMain")
-  subTasks         Int     @default(0)
-  creationDate     String?
-  timeSpent        String?
-  dueDate          String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @default(now())
-  smartStatus      String   @default("idle")
-  smartJobId       String?
-  smartStartedAt   DateTime?
-  smartError       String?
+  id                  String        @id @default(cuid())
+  goalName            String?
+  currentProjectID    String?
+  description         String?
+  priority            Int           @default(0)
+  status              String?
+  padMode             String        @default("goalsPageMain")
+  subTasks            Int           @default(0)
+  creationDate        String?
+  timeSpent           String?
+  dueDate             String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @default(now())
+  smartStatus         String        @default("idle")
+  smartJobId          String?
+  smartStartedAt      DateTime?
+  smartError          String?
   smartContentVersion String?
-  smartSurveys     SmartServey[]
-  smartOutbox      SmartOutbox[]
+  smartSurveys        SmartServey[]
+  smartOutbox         SmartOutbox[]
 
   @@index([currentProjectID, status])
   @@index([currentProjectID, priority])
@@ -181,31 +220,31 @@ model SmartOutbox {
 }
 
 model SmartServey {
-  id         String   @id @default(cuid())
-  goal_id    String
-  goal       Goal     @relation(fields: [goal_id], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
+  id            String   @id @default(cuid())
+  goal_id       String
+  goal          Goal     @relation(fields: [goal_id], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
   sourceVersion String?
-  specific   Json
-  measurable Json
-  actionable Json
-  reasonable Json
-  timeBound  Json
-  legacy     Json?
+  specific      Json
+  measurable    Json
+  actionable    Json
+  reasonable    Json
+  timeBound     Json
+  legacy        Json?
 
   @@index([goal_id, createdAt(sort: Desc)])
   @@map("smartServeys")
 }
 
 model Task {
-  id          String  @id @default(cuid())
-  taskName    String  @default("")
+  id          String     @id @default(cuid())
+  taskName    String     @default("")
   goal_id     String?
   project_id  String?
-  description String  @default("")
-  isEditing   Boolean @default(false)
+  description String     @default("")
+  isEditing   Boolean    @default(false)
   status      TaskStatus @default(inProgress)
-  priority    Int @default(0)
+  priority    Int        @default(0)
 
   @@index([goal_id, priority])
   @@index([project_id])
@@ -213,15 +252,15 @@ model Task {
 }
 
 model SubTask {
-  id          String  @id @default(cuid())
+  id          String     @id @default(cuid())
   subTaskName String?
   goal_id     String?
   task_id     String?
   project_id  String?
-  description String  @default("")
-  padMode     String  @default("main")
+  description String     @default("")
+  padMode     String     @default("main")
   status      TaskStatus @default(inProgress)
-  priority    Int @default(0)
+  priority    Int        @default(0)
 
   @@index([goal_id])
   @@index([task_id, priority])
