@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { appConfig } from '../config.js';
+import { appConfig, getAiServiceToken } from '../config.js';
 import { httpError } from '../common/http.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -326,7 +326,10 @@ export class SmartServeyService {
     for (let attempt = 0; attempt < 2; attempt++) {
       const response = await fetch(`${appConfig.aiServiceUrl.replace(/\/$/, '')}/v1/answers`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getAiServiceToken()}`,
+        },
         body: JSON.stringify({ question, model: 'gemini-3-8-flash', web_search: false, include_images: false, records }),
         signal: AbortSignal.timeout(appConfig.aiRequestTimeoutMs),
       });

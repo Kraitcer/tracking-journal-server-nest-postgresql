@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import Joi from 'joi';
-import { appConfig } from '../config.js';
+import { appConfig, getAiServiceToken } from '../config.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { SmartServey } from './smart-servey.js';
 
@@ -178,7 +178,10 @@ export class SmartSuggestionsService {
           `${appConfig.aiServiceUrl.replace(/\/$/, '')}/v1/answers`,
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${getAiServiceToken()}`,
+            },
             body: JSON.stringify({
               question,
               model: 'gemini-3-8-flash',

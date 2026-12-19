@@ -8,23 +8,45 @@ import {
   Post,
   Put,
   Query,
+  Req,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import type { Body as Payload } from '../common/http.js';
+import {
+  normalizeUploadReferences,
+  signUploadReferences,
+} from '../uploads/upload-files.js';
 import { DescriptionsService } from './descriptions.service.js';
+
+type AuthenticatedRequest = Request & { user: { id: string } };
 
 @Controller('descriptions')
 export class DescriptionsController {
   constructor(private readonly descriptionsService: DescriptionsService) {}
 
   @Get()
-  findByEntity(@Query() query: Payload) {
-    return this.descriptionsService.findByEntity(query);
+  async findByEntity(
+    @Query() query: Payload,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const descriptions = await this.descriptionsService.findByEntity(query);
+    return signUploadReferences(
+      descriptions,
+      req.user.id,
+      `${req.protocol}://${req.get('host')}`,
+    );
   }
 
   @Post()
   @HttpCode(200)
-  create(@Body() body: Payload) {
-    return this.descriptionsService.create(body);
+  async create(@Body() body: Payload, @Req() req: AuthenticatedRequest) {
+    const normalized = await normalizeUploadReferences(body, req.user.id);
+    const description = await this.descriptionsService.create(normalized);
+    return signUploadReferences(
+      description,
+      req.user.id,
+      `${req.protocol}://${req.get('host')}`,
+    );
   }
 
   @Put('reorder')
@@ -34,8 +56,18 @@ export class DescriptionsController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Payload) {
-    return this.descriptionsService.update(id, body);
+  async update(
+    @Param('id') id: string,
+    @Body() body: Payload,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const normalized = await normalizeUploadReferences(body, req.user.id);
+    const description = await this.descriptionsService.update(id, normalized);
+    return signUploadReferences(
+      description,
+      req.user.id,
+      `${req.protocol}://${req.get('host')}`,
+    );
   }
 
   @Delete('by-entity')

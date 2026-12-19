@@ -4,7 +4,7 @@ NestJS API backed by PostgreSQL through Prisma. Request validation and API route
 
 ## Docker Compose
 
-From the workspace root, copy `.env.example` to `.env`, set the database credentials, JWT secret, `RABBITMQ_USER`, and a strong `RABBITMQ_PASSWORD`, then start the stack. For the Compose URL, use an alphanumeric RabbitMQ username and password (otherwise URL-encode special characters in the URL). For an existing `.env`, add the two RabbitMQ variables without replacing your existing values:
+From the workspace root, copy `.env.example` to `.env`, set the database credentials, JWT secret, `AI_SERVICE_TOKEN`, `RABBITMQ_USER`, and a strong `RABBITMQ_PASSWORD`, then start the stack. `AI_SERVICE_TOKEN` must be a random secret of at least 32 bytes and is shared only by the API, worker, and AI service. For the Compose URL, use an alphanumeric RabbitMQ username and password (otherwise URL-encode special characters in the URL). For an existing `.env`, add the required variables without replacing your existing values:
 
 ```sh
 docker compose up --build
@@ -20,6 +20,7 @@ Configure these runtime environment variables in Amvera:
 
 - `DATABASE_URL`: the production PostgreSQL connection URL, reachable from the container.
 - `trackingApp_jwtPrivateKey`: a random secret of at least 32 bytes.
+- `AI_SERVICE_TOKEN`: the same random secret of at least 32 bytes configured on the separately deployed AI service.
 - `GOOGLE_CLIENT_ID`: the public Google OAuth web client ID when Google login is used.
 
 The startup command applies committed Prisma migrations before starting the API. Amvera mounts persistent storage at `/data`; uploaded files use `/data/uploads`.
@@ -39,9 +40,9 @@ For Google login, set `GOOGLE_CLIENT_ID` on the running server container. Local 
 1. Install dependencies with `npm install`.
 2. Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_SCHEMA`. Docker Compose combines these values into `DATABASE_URL` for both Prisma and the API.
 3. Create/update the database schema with `npm run db:migrate`.
-4. Start the API with `npm run start:dev`. To use RabbitMQ, set the same `RABBITMQ_URL` for the API and worker, build with `npm run build`, and start the worker in a separate terminal with `npm run start:worker`. Without `RABBITMQ_URL`, the API uses the original in-process SMART generation.
+4. Start the API with `npm run start:dev`. `AI_SERVICE_TOKEN` is required at startup and must match the AI service secret. To use RabbitMQ, set the same `RABBITMQ_URL` for the API and worker, build with `npm run build`, and start the worker in a separate terminal with `npm run start:worker`. Without `RABBITMQ_URL`, the API uses the original in-process SMART generation.
 
-The API listens on port `5000` by default and uses the `/api` prefix. Set `PORT`, `DATABASE_POOL_MAX`, `trackingApp_jwtPrivateKey`, `GOOGLE_CLIENT_ID`, `UPLOADS_DIR`, or a comma-separated `CORS_ORIGINS` list for the deployed frontend origins. Each API instance defaults to at most 10 PostgreSQL connections; size this against the database connection budget before scaling replicas. Local development allows `http://localhost:5173` and `http://127.0.0.1:5173` by default.
+The API listens on port `5000` by default and uses the `/api` prefix. Set `PORT`, `DATABASE_POOL_MAX`, `trackingApp_jwtPrivateKey`, `AI_SERVICE_TOKEN`, `GOOGLE_CLIENT_ID`, `UPLOADS_DIR`, or a comma-separated `CORS_ORIGINS` list for the deployed frontend origins. Uploaded images are served through expiring signed URLs under `/api/uploads`; the former unauthenticated `/uploads` static mount is disabled. Keep `UPLOADS_DIR` outside the public directory. Each API instance defaults to at most 10 PostgreSQL connections; size this against the database connection budget before scaling replicas. Local development allows `http://localhost:5173` and `http://127.0.0.1:5173` by default.
 
 For manual local Google sign-in, set `GOOGLE_CLIENT_ID=your-google-web-client-id.apps.googleusercontent.com` in the server directory's `.env`, set `VITE_API_URL=http://localhost:5000/api` in the client's `.env`, and allow `http://localhost:5173` in the OAuth client's Authorized JavaScript origins. With Docker Compose, set `GOOGLE_CLIENT_ID` only in the workspace root `.env`; Compose passes it to the API. The old `trackingApp_googleClientId` and `VITE_GOOGLE_CLIENT_ID` settings are no longer used. The configuration endpoint is public and returns HTTP 503 when Google login is not configured; email/password login remains available. Do not put a Client Secret in frontend settings or this endpoint.
 

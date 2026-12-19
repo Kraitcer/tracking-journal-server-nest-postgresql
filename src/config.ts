@@ -13,6 +13,7 @@ export const appConfig = {
     process.env.TRACKINGAPP_JWTPRIVATEKEY,
   googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? '',
   aiServiceUrl: process.env.AI_SERVICE_URL?.trim() ?? '',
+  aiServiceToken: process.env.AI_SERVICE_TOKEN?.trim() ?? '',
   aiRequestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS ?? 100000),
   rabbitmqUrl: process.env.RABBITMQ_URL?.trim() ?? '',
   corsOrigins: (
@@ -39,4 +40,12 @@ export function getJwtSecret(): Uint8Array {
     );
   }
   return new TextEncoder().encode(key);
+}
+
+export function getAiServiceToken(): string {
+  const token = appConfig.aiServiceToken;
+  if (Buffer.byteLength(token, 'utf8') < 32) {
+    throw new Error('AI_SERVICE_TOKEN must be at least 32 UTF-8 bytes');
+  }
+  return token;
 }

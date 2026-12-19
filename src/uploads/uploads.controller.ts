@@ -4,21 +4,29 @@ import crypto from 'node:crypto';
 import {
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Query,
   Req,
+  Res,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { diskStorage } from 'multer';
 import { fileTypeFromFile } from 'file-type';
 import { appConfig } from '../config.js';
-import { httpError } from '../common/http.js';
-import { sanitizeUserId } from './upload-files.js';
+import { httpError, Public } from '../common/http.js';
+import {
+  createUploadAccessToken,
+  sanitizeUserId,
+  verifyUploadAccessToken,
+} from './upload-files.js';
 
 type AuthenticatedRequest = Request & { user: { id: string } };
 
@@ -92,8 +100,55 @@ export class UploadsController {
       throw httpError(HttpStatus.BAD_REQUEST, 'Invalid image content');
     }
     const relativePath = `${sanitizeUserId(req.user.id)}/${file.filename}`;
-    const url = `${req.protocol}://${req.get('host')}/uploads/${relativePath}`;
+    const userId = sanitizeUserId(req.user.id);
+    const token = await createUploadAccessToken(userId, file.filename);
+    const url = `${req.protocol}://${req.get('host')}/api/uploads/${relativePath}?token=${encodeURIComponent(token)}`;
     return { url, filename: relativePath };
+  }
+
+  @Get(':userId/:filename')
+  @Public()
+  async get(
+    @Param('userId') userId: string,
+    @Param('filename') filename: string,
+    @Query('token') token: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const safeUserId = sanitizeUserId(userId);
+    if (
+      !token ||
+      safeUserId !== userId ||
+      path.basename(filename) !== filename ||
+      !(await verifyUploadAccessToken(token, userId, filename))
+    ) {
+      throw httpError(
+        HttpStatus.UNAUTHORIZED,
+        'Valid upload access token required',
+      );
+    }
+
+    const filePath = path.join(appConfig.uploadsDir, safeUserId, filename);
+    let stats: fs.Stats;
+    try {
+      stats = await fs.promises.stat(filePath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        throw httpError(HttpStatus.NOT_FOUND, 'File not found');
+      }
+      throw error;
+    }
+    if (!stats.isFile())
+      throw httpError(HttpStatus.NOT_FOUND, 'File not found');
+
+    const detectedType = await fileTypeFromFile(filePath);
+    if (!detectedType || !imageExtensions[detectedType.mime]) {
+      throw httpError(HttpStatus.NOT_FOUND, 'File not found');
+    }
+    response.setHeader('Cache-Control', 'private, max-age=300');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    return new StreamableFile(fs.createReadStream(filePath), {
+      type: detectedType.mime,
+    });
   }
 
   @Delete(':userId/:filename')

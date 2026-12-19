@@ -15,6 +15,7 @@ describe('SMART AI adapter', () => {
   const fetchMock = vi.fn();
   const warnMock = vi.fn();
   const originalUrl = appConfig.aiServiceUrl;
+  const originalAiServiceToken = appConfig.aiServiceToken;
   const originalTimeout = appConfig.aiRequestTimeoutMs;
   const generated = {
     specific: {
@@ -32,6 +33,7 @@ describe('SMART AI adapter', () => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(warnMock);
     vi.stubGlobal('fetch', fetchMock);
     appConfig.aiServiceUrl = 'http://ai:8000/';
+    appConfig.aiServiceToken = 'test-ai-service-token-at-least-32-bytes';
     appConfig.aiRequestTimeoutMs = 1000;
     prisma.project.findUnique.mockResolvedValue({
       id: 'project-1',
@@ -73,6 +75,7 @@ describe('SMART AI adapter', () => {
 
   afterEach(() => {
     appConfig.aiServiceUrl = originalUrl;
+    appConfig.aiServiceToken = originalAiServiceToken;
     appConfig.aiRequestTimeoutMs = originalTimeout;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -102,6 +105,9 @@ describe('SMART AI adapter', () => {
     expect(request.question).toContain('one maximally specific, one concise');
     expect(request.question).toContain('do not invent numerical targets');
     expect(fetchMock).toHaveBeenCalledOnce();
+    expect(options.headers.Authorization).toBe(
+      'Bearer test-ai-service-token-at-least-32-bytes',
+    );
     expect(prisma.goal.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { currentProjectID: 'project-1', id: { not: 'new-goal' } },

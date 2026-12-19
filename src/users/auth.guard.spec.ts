@@ -16,6 +16,7 @@ describe('AuthGuard', () => {
   const prisma = {
     user: { findFirst: vi.fn() },
     project: { findFirst: vi.fn() },
+    description: { findUnique: vi.fn() },
   };
   let guard: AuthGuard;
 
@@ -24,6 +25,10 @@ describe('AuthGuard', () => {
     reflector.getAllAndOverride.mockReturnValue(false);
     prisma.user.findFirst.mockResolvedValue({ id: 'user-1' });
     prisma.project.findFirst.mockResolvedValue({ id: 'project-1' });
+    prisma.description.findUnique.mockResolvedValue({
+      entity: 'project',
+      entity_id: 'project-1',
+    });
     guard = new AuthGuard(reflector as never, prisma as never);
   });
 
@@ -87,6 +92,32 @@ describe('AuthGuard', () => {
     await expect(
       guard.canActivate(createContext(request)),
     ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
+  });
+
+  it('checks ownership before reading or deleting a description by ID', async () => {
+    prisma.project.findFirst.mockResolvedValue(null);
+    const token = await new SignJWT({ _id: 'user-1' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuer('tracking-journal')
+      .setAudience('tracking-journal-api')
+      .setIssuedAt()
+      .setExpirationTime('1h')
+      .sign(secret);
+    const request = {
+      header: (name: string) =>
+        name === 'authorization' ? `Bearer ${token}` : undefined,
+      params: { id: 'other-users-description' },
+      query: {},
+      body: {},
+    };
+
+    await expect(
+      guard.canActivate(createContext(request, 'DescriptionsController')),
+    ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
+    expect(prisma.description.findUnique).toHaveBeenCalledWith({
+      where: { id: 'other-users-description' },
+      select: { entity: true, entity_id: true },
+    });
   });
 
   it('rejects tokens without an expiration claim', async () => {

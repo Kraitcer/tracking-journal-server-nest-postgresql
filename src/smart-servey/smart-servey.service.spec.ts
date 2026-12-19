@@ -28,6 +28,7 @@ describe('SmartServeyService', () => {
   };
   const fetchMock = vi.fn();
   const originalUrl = appConfig.aiServiceUrl;
+  const originalAiServiceToken = appConfig.aiServiceToken;
   const originalTimeout = appConfig.aiRequestTimeoutMs;
   const originalRabbitUrl = appConfig.rabbitmqUrl;
   let service: SmartServeyService;
@@ -38,6 +39,7 @@ describe('SmartServeyService', () => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     vi.stubGlobal('fetch', fetchMock);
     appConfig.aiServiceUrl = 'http://ai:8000';
+    appConfig.aiServiceToken = 'test-ai-service-token-at-least-32-bytes';
     appConfig.aiRequestTimeoutMs = 1000;
     appConfig.rabbitmqUrl = '';
     prisma.goal.findUnique.mockResolvedValue(goal);
@@ -60,6 +62,7 @@ describe('SmartServeyService', () => {
 
   afterEach(() => {
     appConfig.aiServiceUrl = originalUrl;
+    appConfig.aiServiceToken = originalAiServiceToken;
     appConfig.aiRequestTimeoutMs = originalTimeout;
     appConfig.rabbitmqUrl = originalRabbitUrl;
     vi.unstubAllGlobals();
@@ -71,6 +74,9 @@ describe('SmartServeyService', () => {
     service.generateForNewGoal('goal-1', 'job-1');
     await vi.advanceTimersByTimeAsync(2000);
     expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
+      'Bearer test-ai-service-token-at-least-32-bytes',
+    );
     const request = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(request.question.length).toBeLessThanOrEqual(4000);
     expect(request.question).toContain('Actionable');
