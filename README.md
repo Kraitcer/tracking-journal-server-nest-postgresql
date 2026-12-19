@@ -55,6 +55,34 @@ For manual local Google sign-in, set `GOOGLE_CLIENT_ID=your-google-web-client-id
 
 The schema is in `prisma/schema.prisma`; the datasource URL for Prisma CLI is in `prisma.config.ts`, and the Nest runtime connects through Prisma's PostgreSQL driver adapter. Flexible journal/page payloads use PostgreSQL `JSONB` fields. Existing MongoDB records are not imported by these schema migrations and need a separate data-transfer step if they must be retained.
 
+## Roles and permissions
+
+`GET /api/role-access` returns the authenticated user's current `read` and
+`write` access to the roles and permissions catalog. Every request to
+`/api/roles-permissions/*` checks the user's assigned role in the database:
+GET requires `roles-permissions / /roles-permissions / read`, and mutations
+require `roles-permissions / /roles-permissions / write`. Other application
+routes retain their existing authentication and ownership checks.
+
+The migration creates these permissions and assigns both to the owner role. It does
+not grant them to `guest`; existing assignments to other roles are preserved.
+Role assignment to users is not yet available in the UI. Removing or changing
+these permissions can lock administrators out; restore an assignment directly
+in the database if needed. Apply migrations before deploying the client.
+System roles use fixed CUIDs. The role ID migration updates existing user and
+permission assignments through cascading foreign keys, and updates the default
+role for new users. Apply the migration and regenerate Prisma Client before
+starting the updated API; existing databases must contain the original
+`owner` and `guest` role IDs and the replacement IDs must be unused.
+The isolated migration test uses temporary tables and runs when
+`ROLE_ID_MIGRATION_TEST_DATABASE_URL` points to a PostgreSQL test database:
+`npm test -- src/roles-permissions/system-role-ids.integration.spec.ts`.
+Client access checks can be exercised with the Vite dev server running:
+
+```js
+await (await import('/src/components/RolesPermissions.browser.test.tsx')).runRolesPermissionsTests();
+```
+
 ## Task statuses
 
 Tasks and subtasks use one `status` field: `inProgress` (default), `onHold`, or

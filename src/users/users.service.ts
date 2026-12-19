@@ -86,7 +86,6 @@ export class UsersService {
           password: hashedPassword,
           email: body.email,
           authProvider: 'local',
-          role: 'guest',
         },
       });
       const { id, email, firstName, lastName, profileName, isActive, role } =
@@ -220,7 +219,6 @@ export class UsersService {
             profileName: normalizeName(payload.name, 'Google User'),
             authProvider: 'google',
             googleId,
-            role: 'guest',
           },
         });
       } else {

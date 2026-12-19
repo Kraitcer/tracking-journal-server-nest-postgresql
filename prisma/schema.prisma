@@ -23,7 +23,7 @@ model User {
   password     String?
   authProvider String  @default("local")
   googleId     String? @unique
-  role         String  @default("guest")
+  role         String  @default("cmxulnvf80001i0kbrket90eb")
   assignedRole Role    @relation(fields: [role], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@map("users")

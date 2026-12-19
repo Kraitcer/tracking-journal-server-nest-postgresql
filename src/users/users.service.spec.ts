@@ -6,10 +6,17 @@ import { UsersService } from './users.service.js';
 const secret = new TextEncoder().encode(
   'unit-test-secret-with-at-least-32-bytes',
 );
+const google = vi.hoisted(() => ({ verifyIdToken: vi.fn() }));
 
 vi.mock('../config.js', () => ({
-  appConfig: { googleClientId: '' },
+  appConfig: { googleClientId: 'test-client-id' },
   getJwtSecret: () => secret,
+}));
+
+vi.mock('google-auth-library', () => ({
+  OAuth2Client: class {
+    verifyIdToken = google.verifyIdToken;
+  },
 }));
 
 describe('UsersService authentication', () => {
@@ -98,7 +105,7 @@ describe('UsersService authentication', () => {
       lastName: 'User',
       profileName: '',
       isActive: true,
-      role: 'guest',
+      role: 'cmxulnvf80001i0kbrket90eb',
     });
 
     const result = await service.register({
@@ -111,8 +118,34 @@ describe('UsersService authentication', () => {
     });
 
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('id');
-    expect(prisma.user.create.mock.calls[0][0].data.role).toBe('guest');
+    expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('role');
     expect(result.user.id).toBe('server-generated-id');
-    expect(result.user.role).toBe('guest');
+    expect(result.user.role).toBe('cmxulnvf80001i0kbrket90eb');
+  });
+
+  it('uses the database default role when registering a Google user', async () => {
+    google.verifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-id',
+        email: 'google@example.com',
+        email_verified: true,
+        given_name: 'Test',
+        family_name: 'User',
+      }),
+    });
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.create.mockResolvedValue({
+      id: 'google-user',
+      email: 'google@example.com',
+      firstName: 'Test',
+      lastName: 'User',
+      isActive: true,
+      role: 'cmxulnvf80001i0kbrket90eb',
+    });
+
+    const result = await service.googleLogin({ idToken: 'test-token' });
+
+    expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('role');
+    expect(result.user.role).toBe('cmxulnvf80001i0kbrket90eb');
   });
 });

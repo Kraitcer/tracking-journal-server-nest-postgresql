@@ -6,11 +6,14 @@ import {
   Param,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import type { Body as Payload } from '../common/http.js';
+import { RolesPermissionsGuard } from './roles-permissions-access.js';
 import { RolesPermissionsService } from './roles-permissions.service.js';
 
 @Controller('roles-permissions')
+@UseGuards(RolesPermissionsGuard)
 export class RolesPermissionsController {
   constructor(
     private readonly rolesPermissionsService: RolesPermissionsService,
