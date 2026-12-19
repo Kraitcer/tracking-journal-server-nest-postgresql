@@ -50,6 +50,7 @@ export class UsersService {
         profileName: true,
         authProvider: true,
         googleId: true,
+        role: true,
       },
       orderBy: { firstName: 'asc' },
     });
@@ -67,6 +68,7 @@ export class UsersService {
         profileName: true,
         authProvider: true,
         googleId: true,
+        role: true,
       },
     });
     if (!user) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
@@ -84,12 +86,14 @@ export class UsersService {
           password: hashedPassword,
           email: body.email,
           authProvider: 'local',
+          role: 'guest',
         },
       });
-      const { id, email, firstName, lastName, profileName, isActive } = user;
+      const { id, email, firstName, lastName, profileName, isActive, role } =
+        user;
       const token = await this.generateAuthToken(user);
       return {
-        user: { id, email, firstName, lastName, profileName, isActive },
+        user: { id, email, firstName, lastName, profileName, isActive, role },
         token,
       };
     } catch (err) {
@@ -116,6 +120,7 @@ export class UsersService {
         profileName: true,
         authProvider: true,
         googleId: true,
+        role: true,
       },
     });
     if (!user) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
@@ -134,6 +139,7 @@ export class UsersService {
         profileName: true,
         authProvider: true,
         googleId: true,
+        role: true,
       },
     });
     if (!user) throw httpError(HttpStatus.NOT_FOUND, NOT_FOUND);
@@ -161,9 +167,9 @@ export class UsersService {
       throw httpError(HttpStatus.UNAUTHORIZED, 'Account is inactive');
     }
 
-    const { id, email, firstName, lastName, isActive } = user;
+    const { id, email, firstName, lastName, isActive, role } = user;
     const token = await this.generateAuthToken({ id });
-    return { user: { id, email, firstName, lastName, isActive }, token };
+    return { user: { id, email, firstName, lastName, isActive, role }, token };
   }
 
   async googleLogin(body: Body) {
@@ -214,6 +220,7 @@ export class UsersService {
             profileName: normalizeName(payload.name, 'Google User'),
             authProvider: 'google',
             googleId,
+            role: 'guest',
           },
         });
       } else {
@@ -237,6 +244,7 @@ export class UsersService {
           firstName: user.firstName,
           lastName: user.lastName,
           isActive: user.isActive,
+          role: user.role,
         },
         token,
       };

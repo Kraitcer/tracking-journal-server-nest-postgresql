@@ -4,7 +4,9 @@ import { PrismaService } from '../database/prisma.service.js';
 describe('RolesPermissionsService', () => {
   const role = {
     findMany: vi.fn(),
+    findUnique: vi.fn(),
     update: vi.fn(),
+    deleteMany: vi.fn(),
   };
   const permission = {
     findMany: vi.fn(),
@@ -63,5 +65,17 @@ describe('RolesPermissionsService', () => {
       where: { id: 'role-1' },
       data: { sortOrder: 1 },
     });
+  });
+
+  it('refuses to delete a role assigned to a user', async () => {
+    role.findUnique.mockResolvedValue({
+      id: 'guest',
+      _count: { users: 2 },
+    });
+
+    await expect(service.removeRole('guest')).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(role.deleteMany).not.toHaveBeenCalled();
   });
 });

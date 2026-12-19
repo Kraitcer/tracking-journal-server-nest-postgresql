@@ -1889,7 +1889,8 @@ export const UserScalarFieldEnum = {
   profileName: 'profileName',
   password: 'password',
   authProvider: 'authProvider',
-  googleId: 'googleId'
+  googleId: 'googleId',
+  role: 'role'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]

@@ -98,6 +98,7 @@ describe('UsersService authentication', () => {
       lastName: 'User',
       profileName: '',
       isActive: true,
+      role: 'guest',
     });
 
     const result = await service.register({
@@ -110,6 +111,8 @@ describe('UsersService authentication', () => {
     });
 
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('id');
+    expect(prisma.user.create.mock.calls[0][0].data.role).toBe('guest');
     expect(result.user.id).toBe('server-generated-id');
+    expect(result.user.role).toBe('guest');
   });
 });

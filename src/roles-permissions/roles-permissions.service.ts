@@ -129,6 +129,17 @@ export class RolesPermissionsService {
   }
 
   async removeRole(id: string) {
+    const role = await this.prisma.role.findUnique({
+      where: { id },
+      select: { id: true, _count: { select: { users: true } } },
+    });
+    if (!role) throw httpError(HttpStatus.NOT_FOUND, 'Role not found');
+    if (role._count.users) {
+      throw httpError(
+        HttpStatus.CONFLICT,
+        'Remove this role from its users before deleting it',
+      );
+    }
     const result = await this.prisma.role.deleteMany({ where: { id } });
     if (!result.count) throw httpError(HttpStatus.NOT_FOUND, 'Role not found');
     return { message: 'Role deleted' };
