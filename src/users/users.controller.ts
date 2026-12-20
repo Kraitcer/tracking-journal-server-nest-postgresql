@@ -30,6 +30,11 @@ export class UsersController {
     return this.usersService.findRoles();
   }
 
+  @Put('reorder')
+  reorder(@Body() body: Payload) {
+    return this.usersService.reorder(body);
+  }
+
   @Get(':id/sessions')
   findSessions(
     @Param('id') id: string,

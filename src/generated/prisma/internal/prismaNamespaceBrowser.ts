@@ -96,6 +96,7 @@ export const UserScalarFieldEnum = {
   lastName: 'lastName',
   isActive: 'isActive',
   online: 'online',
+  sortOrder: 'sortOrder',
   profileName: 'profileName',
   password: 'password',
   authProvider: 'authProvider',

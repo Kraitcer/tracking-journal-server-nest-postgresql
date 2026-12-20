@@ -23,9 +23,12 @@ describe('UsersService authentication', () => {
   const prisma = {
     user: {
       findUnique: vi.fn(),
+      findMany: vi.fn(),
+      aggregate: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
     },
+    $transaction: vi.fn(),
     userSession: {
       create: vi.fn().mockResolvedValue({ id: 'session-1' }),
       updateMany: vi.fn(),
@@ -37,6 +40,10 @@ describe('UsersService authentication', () => {
     vi.clearAllMocks();
     prisma.userSession.create.mockResolvedValue({ id: 'session-1' });
     prisma.user.update.mockResolvedValue({});
+    prisma.user.aggregate.mockResolvedValue({ _max: { sortOrder: -1 } });
+    prisma.$transaction.mockImplementation((operations) =>
+      Promise.all(operations),
+    );
     service = new UsersService(prisma as never);
   });
 
@@ -144,6 +151,7 @@ describe('UsersService authentication', () => {
 
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('id');
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('role');
+    expect(prisma.user.create.mock.calls[0][0].data.sortOrder).toBe(0);
     expect(result.user.id).toBe('server-generated-id');
     expect(result.user.role).toBe('cmxulnvf80001i0kbrket90eb');
   });
@@ -171,6 +179,7 @@ describe('UsersService authentication', () => {
     const result = await service.googleLogin({ idToken: 'test-token' }, request);
 
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('role');
+    expect(prisma.user.create.mock.calls[0][0].data.sortOrder).toBe(0);
     expect(result.user.role).toBe('cmxulnvf80001i0kbrket90eb');
   });
 
@@ -196,5 +205,62 @@ describe('UsersService authentication', () => {
         data: { endedAt: expect.any(Date) },
       }),
     );
+  });
+
+  it('reorders selected users before the rest of the list', async () => {
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'user-1' },
+      { id: 'user-2' },
+      { id: 'user-3' },
+    ]);
+
+    await service.reorder({ ids: ['user-2', 'user-1'] });
+
+    expect(prisma.user.update).toHaveBeenNthCalledWith(1, {
+      where: { id: 'user-2' },
+      data: { sortOrder: 0 },
+    });
+    expect(prisma.user.update).toHaveBeenNthCalledWith(2, {
+      where: { id: 'user-1' },
+      data: { sortOrder: 1 },
+    });
+    expect(prisma.user.update).toHaveBeenNthCalledWith(3, {
+      where: { id: 'user-3' },
+      data: { sortOrder: 2 },
+    });
+  });
+
+  it('rejects reordering users outside the loaded prefix', async () => {
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'user-1' },
+      { id: 'user-2' },
+      { id: 'user-3' },
+    ]);
+
+    await expect(
+      service.reorder({ ids: ['user-1', 'user-3'] }),
+    );
+
+    expect(prisma.user.update).toHaveBeenNthCalledWith(1, {
+      where: { id: 'user-1' },
+      data: { sortOrder: 0 },
+    });
+    expect(prisma.user.update).toHaveBeenNthCalledWith(2, {
+      where: { id: 'user-3' },
+      data: { sortOrder: 1 },
+    });
+    expect(prisma.user.update).toHaveBeenNthCalledWith(3, {
+      where: { id: 'user-2' },
+      data: { sortOrder: 2 },
+    });
+  });
+
+  it('rejects unknown user IDs without changing the order', async () => {
+    prisma.user.findMany.mockResolvedValue([{ id: 'user-1' }]);
+
+    await expect(
+      service.reorder({ ids: ['unknown-user'] }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 });

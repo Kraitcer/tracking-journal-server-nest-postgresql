@@ -4,8 +4,9 @@ import { OAuth2Client, type TokenPayload } from 'google-auth-library';
 import type { Request } from 'express';
 import { SignJWT } from 'jose';
 import { appConfig, getJwtSecret } from '../config.js';
-import { type Body, httpError } from '../common/http.js';
+import { type Body, httpError, joiValidate } from '../common/http.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { reorderUsersSchema } from './dto/reorder-users.dto.js';
 
 const NOT_FOUND = 'User not found';
 const TOKEN_ISSUER = 'tracking-journal';
@@ -101,7 +102,12 @@ export class UsersService {
           role: true,
           assignedRole: { select: { name: true } },
         },
-        orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }, { id: 'asc' }],
+        orderBy: [
+          { sortOrder: 'asc' },
+          { firstName: 'asc' },
+          { lastName: 'asc' },
+          { id: 'asc' },
+        ],
         skip: offset,
         take: limit,
       }),
@@ -181,6 +187,43 @@ export class UsersService {
     });
   }
 
+  async reorder(body: Body) {
+    const ids: string[] = joiValidate(reorderUsersSchema, body).ids;
+    const existingUsers = await this.prisma.user.findMany({
+      select: { id: true },
+      orderBy: [
+        { sortOrder: 'asc' },
+        { firstName: 'asc' },
+        { lastName: 'asc' },
+        { id: 'asc' },
+      ],
+    });
+    const requestedIds = new Set(ids);
+    const existingIds = new Set(existingUsers.map(({ id }) => id));
+    if (
+      ids.length > existingUsers.length ||
+      ids.some((id) => !existingIds.has(id))
+    ) {
+      throw httpError(
+        HttpStatus.BAD_REQUEST,
+        'Order contains an unknown user',
+      );
+    }
+
+    const reorderedIds = [
+      ...ids,
+      ...existingUsers
+        .filter(({ id }) => !requestedIds.has(id))
+        .map(({ id }) => id),
+    ];
+    await this.prisma.$transaction(
+      reorderedIds.map((id, sortOrder) =>
+        this.prisma.user.update({ where: { id }, data: { sortOrder } }),
+      ),
+    );
+    return { message: 'Users reordered' };
+  }
+
   async findOne(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
@@ -203,6 +246,7 @@ export class UsersService {
 
   async register(body: Body, request: Request) {
     const hashedPassword = await bcrypt.hash(body.password, 10);
+    const sortOrder = await this.nextUserSortOrder();
     const user = await this.prisma.user.create({
       data: {
         firstName: body.firstName,
@@ -211,6 +255,7 @@ export class UsersService {
         password: hashedPassword,
         email: body.email,
         authProvider: 'local',
+        sortOrder,
       },
     });
     const { token } = await this.createSession(user, request);
@@ -364,6 +409,7 @@ export class UsersService {
     const lastName = normalizeName(payload.family_name, 'User');
 
     if (!user) {
+      const sortOrder = await this.nextUserSortOrder();
       user = await this.prisma.user.create({
         data: {
           email,
@@ -372,6 +418,7 @@ export class UsersService {
           profileName: normalizeName(payload.name, 'Google User'),
           authProvider: 'google',
           googleId,
+          sortOrder,
         },
       });
     } else {
@@ -431,5 +478,12 @@ export class UsersService {
       });
     }
     return { message: 'Logged out' };
+  }
+
+  private async nextUserSortOrder(): Promise<number> {
+    const lastUser = await this.prisma.user.aggregate({
+      _max: { sortOrder: true },
+    });
+    return (lastUser._max.sortOrder ?? -1) + 1;
   }
 }

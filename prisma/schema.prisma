@@ -20,6 +20,7 @@ model User {
   lastName     String
   isActive     Boolean @default(true)
   online       Boolean @default(false)
+  sortOrder    Int     @default(0)
   profileName  String?
   password     String?
   authProvider String  @default("local")

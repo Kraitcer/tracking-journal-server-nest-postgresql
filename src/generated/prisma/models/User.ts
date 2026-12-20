@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  sortOrder: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  sortOrder: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -31,6 +41,7 @@ export type UserMinAggregateOutputType = {
   lastName: string | null
   isActive: boolean | null
   online: boolean | null
+  sortOrder: number | null
   profileName: string | null
   password: string | null
   authProvider: string | null
@@ -45,6 +56,7 @@ export type UserMaxAggregateOutputType = {
   lastName: string | null
   isActive: boolean | null
   online: boolean | null
+  sortOrder: number | null
   profileName: string | null
   password: string | null
   authProvider: string | null
@@ -59,6 +71,7 @@ export type UserCountAggregateOutputType = {
   lastName: number
   isActive: number
   online: number
+  sortOrder: number
   profileName: number
   password: number
   authProvider: number
@@ -68,6 +81,14 @@ export type UserCountAggregateOutputType = {
 }
 
 
+export type UserAvgAggregateInputType = {
+  sortOrder?: true
+}
+
+export type UserSumAggregateInputType = {
+  sortOrder?: true
+}
+
 export type UserMinAggregateInputType = {
   id?: true
   email?: true
@@ -75,6 +96,7 @@ export type UserMinAggregateInputType = {
   lastName?: true
   isActive?: true
   online?: true
+  sortOrder?: true
   profileName?: true
   password?: true
   authProvider?: true
@@ -89,6 +111,7 @@ export type UserMaxAggregateInputType = {
   lastName?: true
   isActive?: true
   online?: true
+  sortOrder?: true
   profileName?: true
   password?: true
   authProvider?: true
@@ -103,6 +126,7 @@ export type UserCountAggregateInputType = {
   lastName?: true
   isActive?: true
   online?: true
+  sortOrder?: true
   profileName?: true
   password?: true
   authProvider?: true
@@ -149,6 +173,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -179,6 +215,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -190,12 +228,15 @@ export type UserGroupByOutputType = {
   lastName: string
   isActive: boolean
   online: boolean
+  sortOrder: number
   profileName: string | null
   password: string | null
   authProvider: string
   googleId: string | null
   role: string
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -225,6 +266,7 @@ export type UserWhereInput = {
   lastName?: Prisma.StringFilter<"User"> | string
   isActive?: Prisma.BoolFilter<"User"> | boolean
   online?: Prisma.BoolFilter<"User"> | boolean
+  sortOrder?: Prisma.IntFilter<"User"> | number
   profileName?: Prisma.StringNullableFilter<"User"> | string | null
   password?: Prisma.StringNullableFilter<"User"> | string | null
   authProvider?: Prisma.StringFilter<"User"> | string
@@ -241,6 +283,7 @@ export type UserOrderByWithRelationInput = {
   lastName?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   online?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   profileName?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrderInput | Prisma.SortOrder
   authProvider?: Prisma.SortOrder
@@ -261,6 +304,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   lastName?: Prisma.StringFilter<"User"> | string
   isActive?: Prisma.BoolFilter<"User"> | boolean
   online?: Prisma.BoolFilter<"User"> | boolean
+  sortOrder?: Prisma.IntFilter<"User"> | number
   profileName?: Prisma.StringNullableFilter<"User"> | string | null
   password?: Prisma.StringNullableFilter<"User"> | string | null
   authProvider?: Prisma.StringFilter<"User"> | string
@@ -276,14 +320,17 @@ export type UserOrderByWithAggregationInput = {
   lastName?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   online?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   profileName?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrderInput | Prisma.SortOrder
   authProvider?: Prisma.SortOrder
   googleId?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -296,6 +343,7 @@ export type UserScalarWhereWithAggregatesInput = {
   lastName?: Prisma.StringWithAggregatesFilter<"User"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   online?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  sortOrder?: Prisma.IntWithAggregatesFilter<"User"> | number
   profileName?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   password?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   authProvider?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -310,6 +358,7 @@ export type UserCreateInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -325,6 +374,7 @@ export type UserUncheckedCreateInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -340,6 +390,7 @@ export type UserUpdateInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -355,6 +406,7 @@ export type UserUncheckedUpdateInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -370,6 +422,7 @@ export type UserCreateManyInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -384,6 +437,7 @@ export type UserUpdateManyMutationInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -397,6 +451,7 @@ export type UserUncheckedUpdateManyInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -411,11 +466,16 @@ export type UserCountOrderByAggregateInput = {
   lastName?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   online?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
   password?: Prisma.SortOrder
   authProvider?: Prisma.SortOrder
   googleId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  sortOrder?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -425,6 +485,7 @@ export type UserMaxOrderByAggregateInput = {
   lastName?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   online?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
   password?: Prisma.SortOrder
   authProvider?: Prisma.SortOrder
@@ -439,11 +500,16 @@ export type UserMinOrderByAggregateInput = {
   lastName?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   online?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
   password?: Prisma.SortOrder
   authProvider?: Prisma.SortOrder
   googleId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  sortOrder?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -467,6 +533,14 @@ export type StringFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
@@ -536,6 +610,7 @@ export type UserCreateWithoutSessionsInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -550,6 +625,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -580,6 +656,7 @@ export type UserUpdateWithoutSessionsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -594,6 +671,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -608,6 +686,7 @@ export type UserCreateWithoutAssignedRoleInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -622,6 +701,7 @@ export type UserUncheckedCreateWithoutAssignedRoleInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -665,6 +745,7 @@ export type UserScalarWhereInput = {
   lastName?: Prisma.StringFilter<"User"> | string
   isActive?: Prisma.BoolFilter<"User"> | boolean
   online?: Prisma.BoolFilter<"User"> | boolean
+  sortOrder?: Prisma.IntFilter<"User"> | number
   profileName?: Prisma.StringNullableFilter<"User"> | string | null
   password?: Prisma.StringNullableFilter<"User"> | string | null
   authProvider?: Prisma.StringFilter<"User"> | string
@@ -679,6 +760,7 @@ export type UserCreateManyAssignedRoleInput = {
   lastName: string
   isActive?: boolean
   online?: boolean
+  sortOrder?: number
   profileName?: string | null
   password?: string | null
   authProvider?: string
@@ -692,6 +774,7 @@ export type UserUpdateWithoutAssignedRoleInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -706,6 +789,7 @@ export type UserUncheckedUpdateWithoutAssignedRoleInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -720,6 +804,7 @@ export type UserUncheckedUpdateManyWithoutAssignedRoleInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authProvider?: Prisma.StringFieldUpdateOperationsInput | string
@@ -764,6 +849,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lastName?: boolean
   isActive?: boolean
   online?: boolean
+  sortOrder?: boolean
   profileName?: boolean
   password?: boolean
   authProvider?: boolean
@@ -781,6 +867,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   lastName?: boolean
   isActive?: boolean
   online?: boolean
+  sortOrder?: boolean
   profileName?: boolean
   password?: boolean
   authProvider?: boolean
@@ -796,6 +883,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   lastName?: boolean
   isActive?: boolean
   online?: boolean
+  sortOrder?: boolean
   profileName?: boolean
   password?: boolean
   authProvider?: boolean
@@ -811,6 +899,7 @@ export type UserSelectScalar = {
   lastName?: boolean
   isActive?: boolean
   online?: boolean
+  sortOrder?: boolean
   profileName?: boolean
   password?: boolean
   authProvider?: boolean
@@ -818,7 +907,7 @@ export type UserSelectScalar = {
   role?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "firstName" | "lastName" | "isActive" | "online" | "profileName" | "password" | "authProvider" | "googleId" | "role", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "firstName" | "lastName" | "isActive" | "online" | "sortOrder" | "profileName" | "password" | "authProvider" | "googleId" | "role", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignedRole?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -844,6 +933,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     lastName: string
     isActive: boolean
     online: boolean
+    sortOrder: number
     profileName: string | null
     password: string | null
     authProvider: string
@@ -1280,6 +1370,7 @@ export interface UserFieldRefs {
   readonly lastName: Prisma.FieldRef<"User", 'String'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly online: Prisma.FieldRef<"User", 'Boolean'>
+  readonly sortOrder: Prisma.FieldRef<"User", 'Int'>
   readonly profileName: Prisma.FieldRef<"User", 'String'>
   readonly password: Prisma.FieldRef<"User", 'String'>
   readonly authProvider: Prisma.FieldRef<"User", 'String'>
