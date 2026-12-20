@@ -15,6 +15,7 @@ describe('AuthGuard', () => {
   const reflector = { getAllAndOverride: vi.fn() };
   const prisma = {
     user: { findFirst: vi.fn() },
+    userSession: { findFirst: vi.fn(), update: vi.fn() },
     project: { findFirst: vi.fn() },
     description: { findUnique: vi.fn() },
   };
@@ -138,5 +139,36 @@ describe('AuthGuard', () => {
     await expect(
       guard.canActivate(createContext(request)),
     ).rejects.toMatchObject({ status: HttpStatus.UNAUTHORIZED });
+  });
+
+  it('rejects a token whose session has been revoked', async () => {
+    prisma.userSession.findFirst.mockResolvedValue(null);
+    const token = await new SignJWT({ _id: 'user-1', sid: 'session-1' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuer('tracking-journal')
+      .setAudience('tracking-journal-api')
+      .setIssuedAt()
+      .setExpirationTime('1h')
+      .sign(secret);
+    const request = {
+      header: (name: string) =>
+        name === 'authorization' ? `Bearer ${token}` : undefined,
+      params: {},
+      query: {},
+      body: {},
+    };
+
+    await expect(
+      guard.canActivate(createContext(request)),
+    ).rejects.toMatchObject({ status: HttpStatus.UNAUTHORIZED });
+    expect(prisma.userSession.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'session-1',
+          userId: 'user-1',
+          endedAt: null,
+        }),
+      }),
+    );
   });
 });

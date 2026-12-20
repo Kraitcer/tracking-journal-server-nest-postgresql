@@ -13,7 +13,7 @@ vi.mock('../config.js', () => ({
   appConfig: { googleClientId: 'test.apps.googleusercontent.com' },
 }));
 
-describe('Google login configuration endpoint', () => {
+describe('authentication routes', () => {
   let app: INestApplication;
   const usersService = { login: vi.fn(), googleLogin: vi.fn() };
 
@@ -43,7 +43,7 @@ describe('Google login configuration endpoint', () => {
 
   it('returns only the public client ID without requiring authentication', async () => {
     await request(app.getHttpServer())
-      .get('/api/users/login/google/config')
+      .get('/api/auth/google/config')
       .expect(200)
       .expect({ clientId: 'test.apps.googleusercontent.com' });
     expect(usersService.googleLogin).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe('Google login configuration endpoint', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const response = await request(app.getHttpServer())
-        .get('/api/users/login/google/config')
+        .get('/api/auth/google/config')
         .expect(503);
       expect(response.body.message).toBe('Google login is not configured');
       expect(log).toHaveBeenCalledWith(
@@ -65,29 +65,33 @@ describe('Google login configuration endpoint', () => {
     }
   });
 
-  it('preserves the Google token login route', async () => {
+  it('accepts Google token login on the authentication route', async () => {
     usersService.googleLogin.mockResolvedValue({ token: 'app-token' });
     await request(app.getHttpServer())
-      .post('/api/users/login/google')
+      .post('/api/auth/google')
       .send({ idToken: 'google-id-token' })
       .expect(200)
       .expect({ token: 'app-token' });
-    expect(usersService.googleLogin).toHaveBeenCalledWith({
-      idToken: 'google-id-token',
-    });
+    expect(usersService.googleLogin).toHaveBeenCalledWith(
+      { idToken: 'google-id-token' },
+      expect.any(Object),
+    );
   });
 
-  it('preserves password login when Google login is unconfigured', async () => {
+  it('accepts password login when Google login is unconfigured', async () => {
     appConfig.googleClientId = '';
     usersService.login.mockResolvedValue({ token: 'password-token' });
     await request(app.getHttpServer())
-      .post('/api/users/login')
+      .post('/api/auth/login')
       .send({ email: 'user@example.com', password: 'valid-password' })
       .expect(200)
       .expect({ token: 'password-token' });
-    expect(usersService.login).toHaveBeenCalledWith({
-      email: 'user@example.com',
-      password: 'valid-password',
-    });
+    expect(usersService.login).toHaveBeenCalledWith(
+      {
+        email: 'user@example.com',
+        password: 'valid-password',
+      },
+      expect.any(Object),
+    );
   });
 });

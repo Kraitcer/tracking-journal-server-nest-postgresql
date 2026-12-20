@@ -660,10 +660,6 @@ export type GoalScalarRelationFilter = {
   isNot?: Prisma.GoalWhereInput
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type GoalCreateNestedOneWithoutSmartOutboxInput = {
   create?: Prisma.XOR<Prisma.GoalCreateWithoutSmartOutboxInput, Prisma.GoalUncheckedCreateWithoutSmartOutboxInput>
   connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSmartOutboxInput

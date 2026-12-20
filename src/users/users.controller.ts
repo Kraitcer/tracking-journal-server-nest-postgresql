@@ -3,39 +3,39 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
   Param,
-  Post,
   Put,
-  Req,
+  Query,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import type { Request } from 'express';
-import { Public, type Body as Payload } from '../common/http.js';
+import type { Body as Payload } from '../common/http.js';
 import { JoiValidationPipe } from '../common/joi-validation.pipe.js';
-import { createUserSchema } from './dto/create-user.dto.js';
+import { paginationSchema } from './dto/pagination.dto.js';
 import { updateUserSchema } from './dto/update-user.dto.js';
+import { UsersAccessGuard } from './users-access.js';
 import { UsersService } from './users.service.js';
 
-type AuthenticatedRequest = Request & { user: { _id: string } };
-
 @Controller('users')
+@UseGuards(UsersAccessGuard)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAll(@Req() req: AuthenticatedRequest) {
-    return this.usersService.findAll(req.user._id);
+  findAll(@Query(new JoiValidationPipe(paginationSchema)) query: Payload) {
+    return this.usersService.findAll(query.offset, query.limit);
   }
 
-  @Post('register')
-  @Public()
-  @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: 3, ttl: 60_000 } })
-  @HttpCode(200)
-  register(@Body(new JoiValidationPipe(createUserSchema)) body: Payload) {
-    return this.usersService.register(body);
+  @Get('roles')
+  findRoles() {
+    return this.usersService.findRoles();
+  }
+
+  @Get(':id/sessions')
+  findSessions(
+    @Param('id') id: string,
+    @Query(new JoiValidationPipe(paginationSchema)) query: Payload,
+  ) {
+    return this.usersService.findSessions(id, query.offset, query.limit);
   }
 
   @Put(':id')

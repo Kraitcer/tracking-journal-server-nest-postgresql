@@ -25,7 +25,7 @@ Configure these runtime environment variables in Amvera:
 
 The startup command applies committed Prisma migrations before starting the API. Amvera mounts persistent storage at `/data`; uploaded files use `/data/uploads`.
 
-The frontend API URL is `/api` at build time, so it uses the same origin as the deployed server. Before initializing Google Identity Services, the login page fetches the public client ID from `GET /api/users/login/google/config`. The server reads it from `GOOGLE_CLIENT_ID` and uses the same value to verify Google ID tokens. No frontend Google environment variable or Google Docker build argument is needed. Restart the server after changing the value; the frontend does not need rebuilding. Register the deployed origin in the Google OAuth client settings.
+The frontend API URL is `/api` at build time, so it uses the same origin as the deployed server. Before initializing Google Identity Services, the login page fetches the public client ID from `GET /api/auth/google/config`. Login, registration, Google authentication, and logout use `/api/auth/*`; user management endpoints remain under `/api/users/*`. The server reads `GOOGLE_CLIENT_ID` and uses the same value to verify Google ID tokens. No frontend Google environment variable or Google Docker build argument is needed. Restart the server after changing the value; the frontend does not need rebuilding. Register the deployed origin in the Google OAuth client settings.
 
 To check the deployment image locally from the workspace root:
 
@@ -66,9 +66,14 @@ routes retain their existing authentication and ownership checks.
 
 The migration creates these permissions and assigns both to the owner role. It does
 not grant them to `guest`; existing assignments to other roles are preserved.
-Role assignment to users is not yet available in the UI. Removing or changing
-these permissions can lock administrators out; restore an assignment directly
-in the database if needed. Apply migrations before deploying the client.
+The users page is available to accounts with `users / /users / read`. Updating
+users and assigning their roles requires `users / /users / write`. Owners receive
+both permissions in the user-session migration; guest access remains unchanged.
+Session history records the device/browser, IP address, login time, and latest
+activity. Sessions are paginated as the list is scrolled, and user online status
+uses activity within the last five minutes. Removing or changing permissions can
+lock administrators out; restore an assignment directly in the database if
+needed. Apply migrations before deploying the client.
 System roles use fixed CUIDs. The role ID migration updates existing user and
 permission assignments through cascading foreign keys, and updates the default
 role for new users. Apply the migration and regenerate Prisma Client before

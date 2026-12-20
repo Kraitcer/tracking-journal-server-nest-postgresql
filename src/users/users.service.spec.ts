@@ -26,13 +26,28 @@ describe('UsersService authentication', () => {
       create: vi.fn(),
       update: vi.fn(),
     },
+    userSession: {
+      create: vi.fn().mockResolvedValue({ id: 'session-1' }),
+      updateMany: vi.fn(),
+    },
   };
   let service: UsersService;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    prisma.userSession.create.mockResolvedValue({ id: 'session-1' });
+    prisma.user.update.mockResolvedValue({});
     service = new UsersService(prisma as never);
   });
+
+  const request = {
+    get: vi
+      .fn()
+      .mockReturnValue(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36',
+      ),
+    ip: '127.0.0.1',
+  } as never;
 
   it('issues a signed JWT with issuer, audience, and a bounded lifetime', async () => {
     const password = await bcrypt.hash('correct horse battery staple', 4);
@@ -48,15 +63,25 @@ describe('UsersService authentication', () => {
     const result = await service.login({
       email: 'user@example.com',
       password: 'correct horse battery staple',
-    });
+    }, request);
     const { payload } = await jwtVerify(result.token, secret, {
       issuer: 'tracking-journal',
       audience: 'tracking-journal-api',
     });
 
     expect(payload._id).toBe('user-1');
+    expect(payload.sid).toBe('session-1');
     expect(payload.exp).toBeGreaterThan(payload.iat!);
     expect(payload.exp! - payload.iat!).toBeLessThanOrEqual(30 * 24 * 60 * 60);
+    expect(prisma.userSession.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          userId: 'user-1',
+          device: 'Chrome · Windows',
+          ipAddress: '127.0.0.1',
+        }),
+      }),
+    );
   });
 
   it('refuses credentials for inactive users', async () => {
@@ -74,7 +99,7 @@ describe('UsersService authentication', () => {
       service.login({
         email: 'user@example.com',
         password: 'correct horse battery staple',
-      }),
+      }, request),
     ).rejects.toMatchObject({ status: 401 });
   });
 
@@ -92,7 +117,7 @@ describe('UsersService authentication', () => {
       service.login({
         email: 'user@example.com',
         password: 'legacy-password',
-      }),
+      }, request),
     ).rejects.toMatchObject({ status: 400 });
     expect(prisma.user.update).not.toHaveBeenCalled();
   });
@@ -115,7 +140,7 @@ describe('UsersService authentication', () => {
       firstName: 'Test',
       lastName: 'User',
       profileName: 'Test User',
-    });
+    }, request);
 
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('id');
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('role');
@@ -143,9 +168,33 @@ describe('UsersService authentication', () => {
       role: 'cmxulnvf80001i0kbrket90eb',
     });
 
-    const result = await service.googleLogin({ idToken: 'test-token' });
+    const result = await service.googleLogin({ idToken: 'test-token' }, request);
 
     expect(prisma.user.create.mock.calls[0][0].data).not.toHaveProperty('role');
     expect(result.user.role).toBe('cmxulnvf80001i0kbrket90eb');
+  });
+
+  it('ends existing sessions when an account is deactivated', async () => {
+    prisma.user.findUnique.mockResolvedValue({ id: 'user-1' });
+    prisma.user.update.mockResolvedValue({
+      id: 'user-1',
+      isActive: false,
+      online: false,
+    });
+
+    await service.update('user-1', { isActive: false });
+
+    expect(prisma.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'user-1' },
+        data: expect.objectContaining({ isActive: false, online: false }),
+      }),
+    );
+    expect(prisma.userSession.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'user-1', endedAt: null },
+        data: { endedAt: expect.any(Date) },
+      }),
+    );
   });
 });

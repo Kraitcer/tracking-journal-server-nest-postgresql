@@ -12,7 +12,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import { getJwtSecret } from '../config.js';
 
 type AuthenticatedRequest = Request & {
-  user?: { _id: string; id: string };
+  user?: { _id: string; id: string; sessionId?: string };
 };
 
 @Injectable()
@@ -39,6 +39,7 @@ export class AuthGuard implements CanActivate {
     }
 
     let userId: string;
+    let sessionId: string | undefined;
     try {
       const { payload } = await jwtVerify(token, getJwtSecret(), {
         issuer: 'tracking-journal',
@@ -49,6 +50,10 @@ export class AuthGuard implements CanActivate {
       }
       if (typeof payload._id !== 'string' || !payload._id) throw new Error();
       userId = payload._id;
+      if (payload.sid !== undefined) {
+        if (typeof payload.sid !== 'string' || !payload.sid) throw new Error();
+        sessionId = payload.sid;
+      }
     } catch {
       throw httpError(HttpStatus.UNAUTHORIZED, 'Invalid token');
     }
@@ -59,7 +64,32 @@ export class AuthGuard implements CanActivate {
     });
     if (!user) throw httpError(HttpStatus.UNAUTHORIZED, 'Invalid user');
 
-    req.user = { _id: user.id, id: user.id };
+    if (sessionId) {
+      const session = await this.prisma.userSession.findFirst({
+        where: {
+          id: sessionId,
+          userId: user.id,
+          endedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true, lastActivityAt: true },
+      });
+      if (!session) {
+        throw httpError(HttpStatus.UNAUTHORIZED, 'Invalid session');
+      }
+      if (Date.now() - session.lastActivityAt.getTime() >= 60_000) {
+        await this.prisma.userSession.update({
+          where: { id: session.id },
+          data: { lastActivityAt: new Date() },
+        });
+        await this.prisma.user.update({
+          where: { id: user.id },
+          data: { online: true },
+        });
+      }
+    }
+
+    req.user = { _id: user.id, id: user.id, sessionId };
     await this.assertOwnership(context, req, user.id);
     return true;
   }
@@ -106,7 +136,10 @@ export class AuthGuard implements CanActivate {
       let owned = true;
       switch (controller) {
         case 'UsersController':
-          owned = id === userId;
+          owned =
+            req.method === 'GET' && req.path.endsWith(`/${id}`)
+              ? id === userId
+              : true;
           break;
         case 'ProjectsController':
           owned = await this.ownsProject(id, userId);

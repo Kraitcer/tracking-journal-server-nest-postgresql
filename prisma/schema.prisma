@@ -19,14 +19,33 @@ model User {
   firstName    String
   lastName     String
   isActive     Boolean @default(true)
+  online       Boolean @default(false)
   profileName  String?
   password     String?
   authProvider String  @default("local")
   googleId     String? @unique
   role         String  @default("cmxulnvf80001i0kbrket90eb")
   assignedRole Role    @relation(fields: [role], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  sessions     UserSession[]
 
   @@map("users")
+}
+
+model UserSession {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device         String
+  userAgent      String?
+  ipAddress      String?
+  createdAt      DateTime  @default(now())
+  lastActivityAt DateTime  @default(now())
+  expiresAt      DateTime
+  endedAt        DateTime?
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, lastActivityAt(sort: Desc)])
+  @@map("user_sessions")
 }
 
 model Role {
