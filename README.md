@@ -88,6 +88,39 @@ Client access checks can be exercised with the Vite dev server running:
 await (await import('/src/components/RolesPermissions.browser.test.tsx')).runRolesPermissionsTests();
 ```
 
+## AI Here pricing editor
+
+The billing page requires the `billing-monitor` view permission; billing data
+and role names require `read`, and synchronization or rule updates require
+both `read` and `write`. The owner receives these permissions through migration.
+
+The editor uses the latest AI Here output-token catalog price, converted from
+per million to per 1,000 tokens. Each model and optional role can have a fixed
+sale price, ceiling, payment fee, and 4% or 6% tax. A role without its own
+rule displays the model's common rule. Older margin rules remain unchanged until
+explicitly replaced; they cannot be converted to fixed prices automatically.
+Calculations are estimates, and the saved rules do not yet affect user charges.
+The AI adapter reads the documented AI Here `/balance` and `/stats/usage`
+endpoints. Usage is an aggregate for the provider's 30-day UTC date range,
+including daily totals, not a transaction history. The last successful aggregate
+and balance are retained when a later request fails; the card shows their
+individual update times and reports partial synchronization errors. Price changes
+compare each current snapshot to the latest snapshot at least seven days older;
+they are unavailable until such a snapshot exists.
+Image-related tariff entries come separately from the public AI Here
+`/prices/catalog` endpoint. They include variants and related operations, so
+their count is not a model count and their amounts must not be interpreted as
+token prices or uniformly as prices per image. The last successful image
+catalog is retained if its synchronization fails. The token pricing editor
+continues to apply only to chat models.
+
+Apply migrations and regenerate Prisma Client before starting the updated API.
+With the Vite server running, the editor's isolated browser test uses mock data:
+
+```js
+await (await import('/src/components/BillingPriceEditor.browser.test.tsx')).runBillingPriceEditorTests();
+```
+
 ## Task statuses
 
 Tasks and subtasks use one `status` field: `inProgress` (default), `onHold`, or

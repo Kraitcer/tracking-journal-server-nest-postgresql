@@ -5,10 +5,10 @@ import { getAiServiceToken } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { SmartServeyModule } from './smart-servey/smart-servey.module.js';
 import { SmartQueueWorker } from './smart-servey/smart-queue.worker.js';
+import { BillingMonitorModule } from './billing-monitor/billing-monitor.module.js';
 
 @Module({
-  imports: [DatabaseModule, SmartServeyModule],
-  providers: [SmartQueueWorker],
+  imports: [DatabaseModule, SmartServeyModule, BillingMonitorModule],
 })
 class SmartWorkerModule {}
 

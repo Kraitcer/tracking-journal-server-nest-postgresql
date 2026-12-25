@@ -141,3 +141,33 @@ export type PlanningNextWeekPage = Prisma.PlanningNextWeekPageModel
  * 
  */
 export type FreeDay = Prisma.FreeDayModel
+/**
+ * Model BillingProvider
+ * 
+ */
+export type BillingProvider = Prisma.BillingProviderModel
+/**
+ * Model BillingModel
+ * 
+ */
+export type BillingModel = Prisma.BillingModelModel
+/**
+ * Model BillingPriceSnapshot
+ * 
+ */
+export type BillingPriceSnapshot = Prisma.BillingPriceSnapshotModel
+/**
+ * Model BillingBalance
+ * 
+ */
+export type BillingBalance = Prisma.BillingBalanceModel
+/**
+ * Model BillingSpendEvent
+ * 
+ */
+export type BillingSpendEvent = Prisma.BillingSpendEventModel
+/**
+ * Model BillingPricingRule
+ * 
+ */
+export type BillingPricingRule = Prisma.BillingPricingRuleModel

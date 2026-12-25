@@ -22,6 +22,7 @@ import { AuthGuard } from './users/auth.guard.js';
 import { WeekInReviewPagesModule } from './week-in-review-pages/week-in-review-pages.module.js';
 import { SmartServeyModule } from './smart-servey/smart-servey.module.js';
 import { RolesPermissionsModule } from './roles-permissions/roles-permissions.module.js';
+import { BillingMonitorModule } from './billing-monitor/billing-monitor.module.js';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { RolesPermissionsModule } from './roles-permissions/roles-permissions.mo
     PlanningNextWeekPagesModule,
     FreeDaysModule,
     RolesPermissionsModule,
+    BillingMonitorModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: AuthGuard }],

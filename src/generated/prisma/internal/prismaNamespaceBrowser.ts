@@ -70,7 +70,13 @@ export const ModelName = {
   SubTask: 'SubTask',
   WeekInReviewPage: 'WeekInReviewPage',
   PlanningNextWeekPage: 'PlanningNextWeekPage',
-  FreeDay: 'FreeDay'
+  FreeDay: 'FreeDay',
+  BillingProvider: 'BillingProvider',
+  BillingModel: 'BillingModel',
+  BillingPriceSnapshot: 'BillingPriceSnapshot',
+  BillingBalance: 'BillingBalance',
+  BillingSpendEvent: 'BillingSpendEvent',
+  BillingPricingRule: 'BillingPricingRule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -390,6 +396,95 @@ export const FreeDayScalarFieldEnum = {
 } as const
 
 export type FreeDayScalarFieldEnum = (typeof FreeDayScalarFieldEnum)[keyof typeof FreeDayScalarFieldEnum]
+
+
+export const BillingProviderScalarFieldEnum = {
+  id: 'id',
+  adapterType: 'adapterType',
+  name: 'name',
+  isActive: 'isActive',
+  extra: 'extra',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingProviderScalarFieldEnum = (typeof BillingProviderScalarFieldEnum)[keyof typeof BillingProviderScalarFieldEnum]
+
+
+export const BillingModelScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  externalId: 'externalId',
+  title: 'title',
+  entityType: 'entityType',
+  extra: 'extra',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingModelScalarFieldEnum = (typeof BillingModelScalarFieldEnum)[keyof typeof BillingModelScalarFieldEnum]
+
+
+export const BillingPriceSnapshotScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  modelId: 'modelId',
+  priceIn: 'priceIn',
+  priceOut: 'priceOut',
+  unit: 'unit',
+  extra: 'extra',
+  capturedAt: 'capturedAt'
+} as const
+
+export type BillingPriceSnapshotScalarFieldEnum = (typeof BillingPriceSnapshotScalarFieldEnum)[keyof typeof BillingPriceSnapshotScalarFieldEnum]
+
+
+export const BillingBalanceScalarFieldEnum = {
+  providerId: 'providerId',
+  amount: 'amount',
+  currency: 'currency',
+  syncedAt: 'syncedAt'
+} as const
+
+export type BillingBalanceScalarFieldEnum = (typeof BillingBalanceScalarFieldEnum)[keyof typeof BillingBalanceScalarFieldEnum]
+
+
+export const BillingSpendEventScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  modelId: 'modelId',
+  externalId: 'externalId',
+  amount: 'amount',
+  tokensIn: 'tokensIn',
+  tokensOut: 'tokensOut',
+  entityName: 'entityName',
+  source: 'source',
+  extra: 'extra',
+  spentAt: 'spentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type BillingSpendEventScalarFieldEnum = (typeof BillingSpendEventScalarFieldEnum)[keyof typeof BillingSpendEventScalarFieldEnum]
+
+
+export const BillingPricingRuleScalarFieldEnum = {
+  id: 'id',
+  roleId: 'roleId',
+  modelId: 'modelId',
+  providerId: 'providerId',
+  marginPercent: 'marginPercent',
+  maxPrice: 'maxPrice',
+  additionalCostPerThousand: 'additionalCostPerThousand',
+  salePricePerThousand: 'salePricePerThousand',
+  maxPricePerThousand: 'maxPricePerThousand',
+  paymentFeePercent: 'paymentFeePercent',
+  taxPercent: 'taxPercent',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingPricingRuleScalarFieldEnum = (typeof BillingPricingRuleScalarFieldEnum)[keyof typeof BillingPricingRuleScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -56,6 +56,7 @@ model Role {
   sortOrder   Int              @default(0)
   permissions RolePermission[]
   users       User[]
+  billingPricingRules BillingPricingRule[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -337,4 +338,116 @@ model FreeDay {
   @@index([user_id])
   @@index([journal_id])
   @@map("freedays")
+}
+
+model BillingProvider {
+  id           String   @id @default(cuid())
+  adapterType  String
+  name         String   @unique
+  isActive     Boolean  @default(true)
+  extra        Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  models       BillingModel[]
+  balances     BillingBalance[]
+  priceSnapshots BillingPriceSnapshot[]
+  spendEvents  BillingSpendEvent[]
+  pricingRules BillingPricingRule[]
+
+  @@map("billing_providers")
+}
+
+model BillingModel {
+  id         String   @id @default(cuid())
+  providerId String
+  externalId String
+  title      String?
+  entityType String   @default("model")
+  extra      Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  provider   BillingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  priceSnapshots BillingPriceSnapshot[]
+  spendEvents BillingSpendEvent[]
+  pricingRules BillingPricingRule[]
+
+  @@unique([providerId, externalId])
+  @@index([providerId])
+  @@map("billing_models")
+}
+
+model BillingPriceSnapshot {
+  id         String   @id @default(cuid())
+  providerId String
+  modelId    String
+  priceIn    Decimal  @db.Decimal(18, 10)
+  priceOut   Decimal  @db.Decimal(18, 10)
+  unit       String   @default("token")
+  extra      Json?
+  capturedAt DateTime @default(now())
+  provider   BillingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  model      BillingModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, modelId, capturedAt])
+  @@index([providerId, capturedAt(sort: Desc)])
+  @@index([modelId, capturedAt(sort: Desc)])
+  @@map("billing_price_snapshots")
+}
+
+model BillingBalance {
+  providerId String   @id
+  amount     Decimal  @db.Decimal(18, 6)
+  currency   String   @default("RUB")
+  syncedAt   DateTime
+  provider   BillingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@map("billing_balances")
+}
+
+model BillingSpendEvent {
+  id         String   @id @default(cuid())
+  providerId String
+  modelId    String?
+  externalId String?
+  amount     Decimal  @db.Decimal(18, 6)
+  tokensIn   BigInt?
+  tokensOut  BigInt?
+  entityName String?
+  source     String   @default("api")
+  extra      Json?
+  spentAt    DateTime
+  createdAt  DateTime @default(now())
+  provider   BillingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  model      BillingModel? @relation(fields: [modelId], references: [id], onDelete: SetNull)
+
+  @@index([providerId, spentAt(sort: Desc)])
+  @@index([modelId, spentAt(sort: Desc)])
+  @@unique([providerId, externalId])
+  @@map("billing_spend_events")
+}
+
+model BillingPricingRule {
+  id            String   @id @default(cuid())
+  roleId        String?
+  modelId       String?
+  providerId    String?
+  marginPercent Decimal? @db.Decimal(8, 5)
+  maxPrice      Decimal  @db.Decimal(18, 10)
+  additionalCostPerThousand Decimal? @db.Decimal(18, 8)
+  salePricePerThousand Decimal? @db.Decimal(18, 8)
+  maxPricePerThousand Decimal? @db.Decimal(18, 8)
+  paymentFeePercent Decimal? @db.Decimal(5, 2)
+  taxPercent Decimal? @db.Decimal(5, 2)
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  role          Role? @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  model         BillingModel? @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  provider      BillingProvider? @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, modelId])
+  @@index([roleId])
+  @@index([modelId])
+  @@index([providerId])
+  @@map("billing_pricing_rules")
 }
