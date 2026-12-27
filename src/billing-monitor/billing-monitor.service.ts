@@ -5,6 +5,7 @@ import {
   NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { appConfig, getAiServiceToken } from '../config.js';
 import { PrismaService } from '../database/prisma.service.js';
@@ -200,6 +201,112 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
       select: { id: true, name: true },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
+  }
+
+  async findPublicPricing() {
+    const provider = await this.prisma.billingProvider.findUnique({
+      where: { name: AIHERE_NAME },
+      select: {
+        id: true,
+        isActive: true,
+        extra: true,
+        models: {
+          select: {
+            externalId: true,
+            title: true,
+            extra: true,
+            priceSnapshots: {
+              orderBy: { capturedAt: 'desc' },
+              take: 1,
+              select: { priceIn: true, priceOut: true, capturedAt: true },
+            },
+          },
+        },
+      },
+    });
+    if (!provider?.isActive) {
+      throw new ServiceUnavailableException('Pricing catalog is not available');
+    }
+
+    const rule = await this.prisma.billingPricingRule.findFirst({
+      where: { providerId: provider.id, modelId: null, role: { name: 'guest' } },
+      select: {
+        additionalCostPerThousand: true,
+        marginPercent: true,
+        paymentFeePercent: true,
+        taxPercent: true,
+      },
+    });
+    if (
+      !rule ||
+      rule.additionalCostPerThousand === null ||
+      rule.marginPercent === null ||
+      rule.paymentFeePercent === null ||
+      rule.taxPercent === null
+    ) {
+      throw new ServiceUnavailableException('Guest pricing is not configured');
+    }
+    const percentages = rule.marginPercent.add(rule.paymentFeePercent).add(rule.taxPercent);
+    if (
+      rule.additionalCostPerThousand.lt(0) ||
+      rule.marginPercent.lt(0) ||
+      rule.paymentFeePercent.lt(0) ||
+      rule.taxPercent.lt(0) ||
+      percentages.gte(100)
+    ) {
+      throw new ServiceUnavailableException('Guest pricing is invalid');
+    }
+    const tokenPriceRub = new Prisma.Decimal(200)
+      .add(rule.additionalCostPerThousand)
+      .div(new Prisma.Decimal(1).sub(percentages.div(100)))
+      .div(1000);
+    const extra = provider.extra;
+    const imageCatalog =
+      extra && typeof extra === 'object' && !Array.isArray(extra)
+        ? extra.aihereImageCatalog
+        : null;
+    const imagePrices =
+      imageCatalog && typeof imageCatalog === 'object' && !Array.isArray(imageCatalog) &&
+      Array.isArray(imageCatalog.prices)
+        ? imageCatalog.prices.filter(isAiHereImagePrice)
+        : [];
+    const latestCatalogAt = provider.models.reduce(
+      (latest, model) => Math.max(latest, model.priceSnapshots[0]?.capturedAt.getTime() ?? 0),
+      0,
+    );
+    return {
+      tokenPriceRub: tokenPriceRub.toString(),
+      textModels: provider.models.flatMap((model) => {
+        const price = model.priceSnapshots[0];
+        if (!price || price.capturedAt.getTime() !== latestCatalogAt) return [];
+        const modelExtra = model.extra;
+        const family =
+          modelExtra && typeof modelExtra === 'object' && !Array.isArray(modelExtra) &&
+          typeof modelExtra.family === 'string' && modelExtra.family.trim()
+            ? modelExtra.family
+            : 'Другие модели';
+        return [{
+          id: model.externalId,
+          name: model.title || model.externalId,
+          family,
+          input: price.priceIn.toString(),
+          output: price.priceOut.toString(),
+        }];
+      }),
+      imageModels: imagePrices
+        .filter((item) =>
+          !/segment|upscale|layers|decomposition|ref(?:erence)?$/i.test(item.label) &&
+          (!item.subtitle || /(?:text|image).*to image/i.test(item.subtitle)),
+        )
+        .map((item) => ({
+          id: item.label,
+          name: item.name,
+          family: item.group || 'Другие модели',
+          description: item.subtitle,
+          // The image catalog's final price is in RUB, unlike chat prices in credits.
+          price: new Prisma.Decimal(item.final).div('0.2').toString(),
+        })),
+    };
   }
 
   async syncAiHere() {
