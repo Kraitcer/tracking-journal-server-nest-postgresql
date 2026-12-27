@@ -21,6 +21,7 @@ describe('AI Here billing synchronization', () => {
       findUnique: vi.fn().mockResolvedValue(null),
     },
     billingBalance: { upsert: vi.fn().mockResolvedValue({}) },
+    billingModel: { count: vi.fn() },
     billingPriceSnapshot: { findMany: vi.fn().mockResolvedValue([]) },
     billingPricingRule: { findMany: vi.fn().mockResolvedValue([]) },
   };
@@ -114,6 +115,7 @@ describe('AI Here billing synchronization', () => {
       balance: 'ok',
       usage: 'ok',
     });
+
     expect(prisma.billingBalance.upsert).toHaveBeenCalledOnce();
     expect(prisma.billingProvider.update).toHaveBeenCalledWith({
       where: { id: 'provider-1' },
@@ -125,7 +127,44 @@ describe('AI Here billing synchronization', () => {
         }),
       },
     });
-    expect(tx.billingPriceSnapshot.create).toHaveBeenCalledOnce();
+    expect(tx.billingPriceSnapshot.create).toHaveBeenCalledTimes(3);
+    expect(tx.billingModel.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      create: expect.objectContaining({
+        externalId: 'aihere:image:image-1k',
+        entityType: 'image',
+        extra: { label: 'image-1k', subtitle: '', group: 'Image' },
+      }),
+    }));
+    expect(tx.billingPriceSnapshot.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ priceOut: '2.17', unit: 'RUB/image' }),
+    }));
+  });
+
+  it('refreshes a recent legacy catalog when image models are not yet stored', async () => {
+    mockResponses();
+    prisma.billingProvider.findUnique.mockResolvedValueOnce({
+      id: 'provider-1',
+      extra: {
+        aihereLastSync: {
+          catalog: 'ok',
+          imageCatalog: 'ok',
+          balance: 'ok',
+          usage: 'ok',
+          attemptedAt: new Date().toISOString(),
+        },
+      },
+    });
+    prisma.billingModel.count.mockResolvedValueOnce(0);
+    service.onModuleInit();
+    try {
+      await vi.waitFor(() => expect(prisma.billingProvider.update).toHaveBeenCalledOnce());
+      expect(prisma.billingModel.count).toHaveBeenCalledWith({
+        where: { providerId: 'provider-1', entityType: 'image' },
+      });
+      expect(tx.billingPriceSnapshot.create).toHaveBeenCalledTimes(3);
+    } finally {
+      service.onModuleDestroy();
+    }
   });
 
   it.each([{ imageCatalogFails: true }, { invalidImageCatalog: true }])(
@@ -175,7 +214,7 @@ describe('AI Here billing synchronization', () => {
         extra: expect.objectContaining({ aihereUsage: { total_spent: 17 } }),
       },
     });
-    expect(tx.billingPriceSnapshot.create).not.toHaveBeenCalled();
+    expect(tx.billingPriceSnapshot.create).toHaveBeenCalledTimes(2);
   });
 
   it('updates balance and usage and reports a catalog failure', async () => {
@@ -187,7 +226,7 @@ describe('AI Here billing synchronization', () => {
       usage: 'ok',
     });
     expect(prisma.billingBalance.upsert).toHaveBeenCalledOnce();
-    expect(tx.billingPriceSnapshot.create).not.toHaveBeenCalled();
+    expect(tx.billingPriceSnapshot.create).toHaveBeenCalledTimes(2);
   });
 
   it('coalesces overlapping sync requests', async () => {

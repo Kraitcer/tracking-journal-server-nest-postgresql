@@ -55,6 +55,18 @@ For manual local Google sign-in, set `GOOGLE_CLIENT_ID=your-google-web-client-id
 
 The schema is in `prisma/schema.prisma`; the datasource URL for Prisma CLI is in `prisma.config.ts`, and the Nest runtime connects through Prisma's PostgreSQL driver adapter. Flexible journal/page payloads use PostgreSQL `JSONB` fields. Existing MongoDB records are not imported by these schema migrations and need a separate data-transfer step if they must be retained.
 
+## Public pricing
+
+The public page `/pricing` obtains its catalog from unauthenticated
+`GET /api/pricing`. The token price uses the most recently updated
+service-wide AI Here pricing rule for the fixed guest role; it is unavailable
+if that rule is missing or invalid. Text prices are the provider's input and
+output credit rates per million model tokens. Image tariffs are synchronized
+into `billing_models` as `entityType=image`, with RUB-per-image snapshots; the
+public API converts them to provider credits. If an existing installation has
+no image models, startup requests a fresh catalog sync even when the previous
+sync is recent. A failed sync leaves the last stored catalog in place.
+
 ## Roles and permissions
 
 `GET /api/role-access` returns the authenticated user's current `read` and

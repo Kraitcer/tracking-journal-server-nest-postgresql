@@ -14,6 +14,9 @@ import { pricingRulesSchema } from './billing-pricing.schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const AIHERE_NAME = 'AI Here';
+const GUEST_ROLE_ID = 'cmxulnvf80001i0kbrket90eb';
+const IMAGE_MODEL_TYPE = 'image';
+const IMAGE_MODEL_PREFIX = 'aihere:image:';
 
 type AiHereModel = {
   id: string;
@@ -107,6 +110,7 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
         ? extra.aihereLastSync
         : null;
     if (
+      provider &&
       lastSync &&
       typeof lastSync === 'object' &&
       !Array.isArray(lastSync) &&
@@ -116,8 +120,12 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
       lastSync.usage === 'ok' &&
       typeof lastSync.attemptedAt === 'string' &&
       Date.now() - Date.parse(lastSync.attemptedAt) < DAY_MS
-    )
-      return;
+    ) {
+      const imageCount = await this.prisma.billingModel.count({
+        where: { providerId: provider.id, entityType: IMAGE_MODEL_TYPE },
+      });
+      if (imageCount > 0) return;
+    }
     await this.syncAiHere();
   }
 
@@ -127,6 +135,7 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
       include: {
         balances: true,
         models: {
+          where: { entityType: 'model' },
           include: {
             priceSnapshots: {
               orderBy: { capturedAt: 'desc' },
@@ -209,16 +218,16 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
       select: {
         id: true,
         isActive: true,
-        extra: true,
         models: {
           select: {
             externalId: true,
             title: true,
+            entityType: true,
             extra: true,
             priceSnapshots: {
               orderBy: { capturedAt: 'desc' },
               take: 1,
-              select: { priceIn: true, priceOut: true, capturedAt: true },
+              select: { priceIn: true, priceOut: true, unit: true, capturedAt: true },
             },
           },
         },
@@ -229,7 +238,8 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
     }
 
     const rule = await this.prisma.billingPricingRule.findFirst({
-      where: { providerId: provider.id, modelId: null, role: { name: 'guest' } },
+      where: { providerId: provider.id, modelId: null, roleId: GUEST_ROLE_ID },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
       select: {
         additionalCostPerThousand: true,
         marginPercent: true,
@@ -260,25 +270,24 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
       .add(rule.additionalCostPerThousand)
       .div(new Prisma.Decimal(1).sub(percentages.div(100)))
       .div(1000);
-    const extra = provider.extra;
-    const imageCatalog =
-      extra && typeof extra === 'object' && !Array.isArray(extra)
-        ? extra.aihereImageCatalog
-        : null;
-    const imagePrices =
-      imageCatalog && typeof imageCatalog === 'object' && !Array.isArray(imageCatalog) &&
-      Array.isArray(imageCatalog.prices)
-        ? imageCatalog.prices.filter(isAiHereImagePrice)
-        : [];
-    const latestCatalogAt = provider.models.reduce(
-      (latest, model) => Math.max(latest, model.priceSnapshots[0]?.capturedAt.getTime() ?? 0),
+    const latestTextCatalogAt = provider.models.reduce(
+      (latest, model) => model.entityType === 'model'
+        ? Math.max(latest, model.priceSnapshots[0]?.capturedAt.getTime() ?? 0)
+        : latest,
+      0,
+    );
+    const latestImageCatalogAt = provider.models.reduce(
+      (latest, model) => model.entityType === IMAGE_MODEL_TYPE
+        ? Math.max(latest, model.priceSnapshots[0]?.capturedAt.getTime() ?? 0)
+        : latest,
       0,
     );
     return {
       tokenPriceRub: tokenPriceRub.toString(),
       textModels: provider.models.flatMap((model) => {
         const price = model.priceSnapshots[0];
-        if (!price || price.capturedAt.getTime() !== latestCatalogAt) return [];
+        if (model.entityType !== 'model' || !price || price.unit !== 'token' ||
+          price.capturedAt.getTime() !== latestTextCatalogAt) return [];
         const modelExtra = model.extra;
         const family =
           modelExtra && typeof modelExtra === 'object' && !Array.isArray(modelExtra) &&
@@ -293,19 +302,24 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
           output: price.priceOut.toString(),
         }];
       }),
-      imageModels: imagePrices
-        .filter((item) =>
-          !/segment|upscale|layers|decomposition|ref(?:erence)?$/i.test(item.label) &&
-          (!item.subtitle || /(?:text|image).*to image/i.test(item.subtitle)),
-        )
-        .map((item) => ({
-          id: item.label,
-          name: item.name,
-          family: item.group || 'Другие модели',
-          description: item.subtitle,
-          // The image catalog's final price is in RUB, unlike chat prices in credits.
-          price: new Prisma.Decimal(item.final).div('0.2').toString(),
-        })),
+      imageModels: provider.models.flatMap((model) => {
+        const price = model.priceSnapshots[0];
+        const extra = model.extra;
+        if (model.entityType !== IMAGE_MODEL_TYPE || !price ||
+          price.unit !== 'RUB/image' || price.capturedAt.getTime() !== latestImageCatalogAt ||
+          !extra || typeof extra !== 'object' || Array.isArray(extra) ||
+          typeof extra.label !== 'string' || typeof extra.subtitle !== 'string' ||
+          typeof extra.group !== 'string' ||
+          /segment|upscale|layers|decomposition|ref(?:erence)?$/i.test(extra.label) ||
+          (extra.subtitle && !/(?:text|image).*to image/i.test(extra.subtitle))) return [];
+        return [{
+          id: extra.label,
+          name: model.title || extra.label,
+          family: extra.group || 'Другие модели',
+          description: extra.subtitle,
+          price: price.priceOut.div('0.2').toString(),
+        }];
+      }),
     };
   }
 
@@ -422,6 +436,38 @@ export class BillingMonitorService implements OnModuleInit, OnModuleDestroy {
       ) {
         throw new Error('Invalid image catalog response');
       }
+      if (new Set(data.prices.map((item) => item.label)).size !== data.prices.length) {
+        throw new Error('Duplicate image catalog labels');
+      }
+      const prices = data.prices;
+      const capturedAt = new Date();
+      await this.prisma.$transaction(async (transaction) => {
+        for (const item of prices) {
+          const externalId = `${IMAGE_MODEL_PREFIX}${item.label}`;
+          const extra = { label: item.label, subtitle: item.subtitle, group: item.group };
+          const model = await transaction.billingModel.upsert({
+            where: { providerId_externalId: { providerId: provider.id, externalId } },
+            create: {
+              providerId: provider.id,
+              externalId,
+              title: item.name,
+              entityType: IMAGE_MODEL_TYPE,
+              extra,
+            },
+            update: { title: item.name, entityType: IMAGE_MODEL_TYPE, extra },
+          });
+          await transaction.billingPriceSnapshot.create({
+            data: {
+              providerId: provider.id,
+              modelId: model.id,
+              priceIn: '0',
+              priceOut: item.final,
+              unit: 'RUB/image',
+              capturedAt,
+            },
+          });
+        }
+      });
       return {
         generated_at: data.generated_at,
         prices: data.prices,

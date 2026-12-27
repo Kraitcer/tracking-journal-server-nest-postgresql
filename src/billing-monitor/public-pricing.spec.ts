@@ -21,23 +21,29 @@ describe('public pricing', () => {
     prisma.billingProvider.findUnique.mockResolvedValue({
       id: 'provider-1',
       isActive: true,
-      extra: {
-        aihereImageCatalog: {
-          prices: [
-            { label: 'image-1k', name: 'Image 1K', group: 'Image', subtitle: 'Text to Image', final: '2' },
-            { label: 'image-upscale', name: 'Upscale', group: 'Image', subtitle: 'Image Upscale', final: '1' },
-          ],
-        },
-        aihereUsage: { total_spent: 999 },
-      },
       models: [
         {
-          externalId: 'text-1', title: 'Text 1', extra: { family: 'GPT' },
-          priceSnapshots: [{ priceIn: decimal('100'), priceOut: decimal('300'), capturedAt: new Date('2026-12-25') }],
+          externalId: 'text-1', title: 'Text 1', entityType: 'model', extra: { family: 'GPT' },
+          priceSnapshots: [{ priceIn: decimal('100'), priceOut: decimal('300'), unit: 'token', capturedAt: new Date('2026-12-25') }],
         },
         {
-          externalId: 'old', title: 'Removed model', extra: { family: 'GPT' },
-          priceSnapshots: [{ priceIn: decimal('10'), priceOut: decimal('20'), capturedAt: new Date('2026-12-24') }],
+          externalId: 'old', title: 'Removed model', entityType: 'model', extra: { family: 'GPT' },
+          priceSnapshots: [{ priceIn: decimal('10'), priceOut: decimal('20'), unit: 'token', capturedAt: new Date('2026-12-24') }],
+        },
+        {
+          externalId: 'aihere:image:image-1k', title: 'Image 1K', entityType: 'image',
+          extra: { label: 'image-1k', group: 'Image', subtitle: 'Text to Image' },
+          priceSnapshots: [{ priceIn: decimal('0'), priceOut: decimal('2'), unit: 'RUB/image', capturedAt: new Date('2026-12-24') }],
+        },
+        {
+          externalId: 'aihere:image:image-upscale', title: 'Upscale', entityType: 'image',
+          extra: { label: 'image-upscale', group: 'Image', subtitle: 'Image Upscale' },
+          priceSnapshots: [{ priceIn: decimal('0'), priceOut: decimal('1'), unit: 'RUB/image', capturedAt: new Date('2026-12-24') }],
+        },
+        {
+          externalId: 'aihere:image:old', title: 'Old image', entityType: 'image',
+          extra: { label: 'old-image', group: 'Image', subtitle: '' },
+          priceSnapshots: [{ priceIn: decimal('0'), priceOut: decimal('1'), unit: 'RUB/image', capturedAt: new Date('2026-12-23') }],
         },
       ],
     });
@@ -56,7 +62,8 @@ describe('public pricing', () => {
       imageModels: [{ id: 'image-1k', name: 'Image 1K', family: 'Image', description: 'Text to Image', price: '10' }],
     });
     expect(prisma.billingPricingRule.findFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: { providerId: 'provider-1', modelId: null, role: { name: 'guest' } },
+      where: { providerId: 'provider-1', modelId: null, roleId: 'cmxulnvf80001i0kbrket90eb' },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     }));
   });
 
