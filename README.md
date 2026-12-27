@@ -67,6 +67,22 @@ public API converts them to provider credits. If an existing installation has
 no image models, startup requests a fresh catalog sync even when the previous
 sync is recent. A failed sync leaves the last stored catalog in place.
 
+## Public legal information
+
+The offer and contact details on `/pricing` load from unauthenticated
+`GET /api/legal-information`. Set the `PUBLIC_LEGAL_*` variables in
+`.env.example` on the API server: operator name, tax and registration numbers,
+address, support email, service name, payment provider, minimum top-up in
+rubles, privacy policy URL, pricing URL and AI provider. The URLs must be
+absolute HTTP(S) URLs or paths beginning with `/`. Missing values are shown as
+not specified. These variables are public: never put credentials or other
+secrets in them.
+
+For Docker Compose, set the same variables in the root `.env` and recreate
+the API container after changing them. For a manually run server, restart the
+API after editing its `.env` or environment. Existing open pages check for
+updated legal information every 10 seconds; no frontend rebuild is needed.
+
 ## Roles and permissions
 
 `GET /api/role-access` returns the authenticated user's current `read` and

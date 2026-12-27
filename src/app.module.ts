@@ -23,6 +23,7 @@ import { WeekInReviewPagesModule } from './week-in-review-pages/week-in-review-p
 import { SmartServeyModule } from './smart-servey/smart-servey.module.js';
 import { RolesPermissionsModule } from './roles-permissions/roles-permissions.module.js';
 import { BillingMonitorModule } from './billing-monitor/billing-monitor.module.js';
+import { PublicLegalController } from './public-legal.controller.js';
 
 @Module({
   imports: [
@@ -47,7 +48,7 @@ import { BillingMonitorModule } from './billing-monitor/billing-monitor.module.j
     RolesPermissionsModule,
     BillingMonitorModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, PublicLegalController],
   providers: [AppService, { provide: APP_GUARD, useClass: AuthGuard }],
 })
 export class AppModule {}
